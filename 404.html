@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 – Page Not Found · StacklyHR</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cursor.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --dark: #0e1117;
+    --dark2: #12161f;
+    --dark3: #1a1f2e;
+    --yellow: #f5c842;
+    --yellow2: #e8b800;
+    --accent: #2b7fff;
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'Inter', system-ui, sans-serif;
+  }
+  
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    background: var(--dark);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ─── BACKGROUND SVG ─── */
+  .bg-svg {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ═══ SHARED NAV ═══ */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 56px; height: 70px;
+    background: rgba(14,17,23,.97); backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,.07); transition: box-shadow .3s;
+  }
+  .nav.scrolled { box-shadow: 0 4px 32px rgba(0,0,0,.45); }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-logo img { display: block; }
+  .nav-links { display: flex; align-items: center; gap: 2px; }
+  .nav-links a {
+    color: rgba(255,255,255,.65); text-decoration: none;
+    font-size: 13.5px; font-weight: 500; padding: 7px 16px;
+    border-radius: 6px; transition: color .18s, background .18s; position: relative;
+  }
+  .nav-links a:hover { color: #fff; background: rgba(255,255,255,.06); }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+  
+  .btn-login {
+    border: 1.5px solid rgba(255,255,255,.22); color: rgba(255,255,255,.8);
+    padding: 8px 18px; font-size: 11.5px; font-weight: 600;
+    letter-spacing: .6px; text-transform: uppercase; text-decoration: none;
+    border-radius: 5px; transition: border-color .2s, color .2s;
+  }
+  .btn-login:hover { border-color: #fff; color: #fff; }
+  
+  .btn-signup {
+    background: var(--yellow); color: var(--dark);
+    padding: 9px 20px; font-size: 11.5px; font-weight: 700;
+    letter-spacing: .6px; text-transform: uppercase; text-decoration: none;
+    border-radius: 5px; transition: background .2s, transform .15s;
+  }
+  .btn-signup:hover { background: var(--yellow2); transform: translateY(-1px); }
+  
+  .nav-hamburger {
+    display: none; flex-direction: column; gap: 5px; cursor: pointer;
+    padding: 6px; border: none; background: none;
+  }
+  .nav-hamburger span {
+    display: block; width: 22px; height: 2px;
+    background: rgba(255,255,255,.85); border-radius: 2px; transition: all .25s;
+  }
+  .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+  .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .nav-drawer {
+    display: none; position: fixed; top: 70px; left: 0; right: 0; bottom: 0;
+    background: rgba(10,13,22,.98); z-index: 998; padding: 28px 24px;
+    flex-direction: column; gap: 4px; transform: translateX(100%);
+    transition: transform .3s cubic-bezier(.4,0,.2,1);
+  }
+  .nav-drawer.open { transform: translateX(0); }
+  .nav-drawer a {
+    display: block; color: rgba(255,255,255,.75); text-decoration: none;
+    font-size: 18px; font-weight: 500; padding: 14px 18px;
+    border-radius: 9px; transition: background .15s, color .15s;
+  }
+  .nav-drawer a:hover { background: rgba(255,255,255,.06); color: #fff; }
+  .drawer-divider { height: 1px; background: rgba(255,255,255,.07); margin: 14px 0; }
+  .drawer-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .drawer-btns a {
+    display: block; text-align: center; border-radius: 9px;
+    font-weight: 700; font-size: 13px; letter-spacing: .8px;
+    text-transform: uppercase; padding: 14px; text-decoration: none;
+  }
+  .drawer-login { border: 1.5px solid rgba(255,255,255,.2); color: #fff; }
+  .drawer-signup { background: var(--yellow); color: var(--dark); }
+
+  /* ─── MAIN CONTENT ─── */
+  .content {
+    position: relative; z-index: 10;
+    text-align: center;
+    padding: 120px 24px 60px;
+    max-width: 700px;
+    width: 100%;
+    margin: auto;
+  }
+
+  /* Big 404 */
+  .error-number {
+    font-family: var(--serif);
+    font-size: clamp(120px, 20vw, 220px);
+    font-weight: 700;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(245, 200, 66, 0.2);
+    line-height: 1;
+    letter-spacing: -8px;
+    position: relative;
+    user-select: none;
+  }
+  .error-number::after {
+    content: '404';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--yellow) 0%, #ffeaa7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0.12;
+  }
+
+  .error-eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 11px; font-weight: 600; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--yellow);
+    margin-bottom: 20px; margin-top: -10px;
+  }
+  .error-eyebrow::before, .error-eyebrow::after {
+    content: ''; display: block;
+    width: 28px; height: 1.5px; background: var(--yellow); opacity: 0.6;
+  }
+
+  .error-title {
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 700; color: #fff;
+    line-height: 1.15; margin-bottom: 20px;
+    letter-spacing: -0.5px;
+  }
+  .error-title em { color: var(--yellow); font-style: normal; }
+
+  .error-desc {
+    font-size: 14.5px; line-height: 1.8;
+    color: rgba(255,255,255,0.7);
+    max-width: 480px; margin: 0 auto 44px;
+  }
+
+  /* Buttons */
+  .btn-group { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary-404 {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--yellow); color: var(--dark);
+    padding: 14px 32px; border-radius: 5px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-primary-404:hover { background: var(--yellow2); transform: translateY(-1px); }
+  
+  .btn-outline-404 {
+    display: inline-flex; align-items: center; gap: 10px;
+    border: 1.5px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.85);
+    padding: 13px 30px; border-radius: 5px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-outline-404:hover { border-color: #fff; background: rgba(255,255,255,0.07); }
+
+  /* Floating particles animation */
+  .particle {
+    position: fixed; border-radius: 50%;
+    background: rgba(245, 200, 66, 0.08);
+    animation: floatUp linear infinite;
+    pointer-events: none; z-index: 1;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) scale(0.5); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-20vh) scale(1.2); opacity: 0; }
+  }
+
+  /* Footer note */
+  .footer-note {
+    position: relative; margin-top: 40px; margin-bottom: 28px;
+    font-size: 12px; color: rgba(255,255,255,0.25); text-align: center; z-index: 10;
+  }
+  .footer-note a { color: rgba(255,255,255,0.35); text-decoration: none; transition: color 0.2s; }
+  .footer-note a:hover { color: var(--yellow); }
+
+  @media(max-width:992px){
+    .nav { padding: 0 20px; }
+    .nav-links, .nav-actions { display: none!important; }
+    .nav-hamburger { display: flex!important; }
+    .nav-drawer { display: flex; }
+    .content { padding-top: 100px; }
+  }
+</style>
+</head>
+<body>
+<!-- Preloader -->
+<div id="preloader" class="preloader">
+  <div class="preloader-content">
+    <div class="preloader-logo-container">
+      <img src="logo1.webp" alt="StacklyHR Logo" class="preloader-logo">
+      <div class="preloader-spinner"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="nav" id="mainNav">
+  <a href="index.html" class="nav-logo">
+   <img src="logo1.webp"  class= "nav-logo-img" alt="Stackly Logo" style="width:auto;height: 44px;">
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="services.html">Services</a>
+    <a href="blog.html">Blog</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-actions">
+    <a href="login.html" class="btn-login">Login</a>
+    <a href="signup.html" class="btn-signup">Sign Up</a>
+  </div>
+  <button class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+<div class="nav-drawer" id="navDrawer">
+  <a href="index.html">🏠 Home</a>
+  <a href="about.html">🏛️ About</a>
+  <a href="services.html">⚙️ Services</a>
+  <a href="blog.html">📝 Blog</a>
+  <a href="contact.html">✉️ Contact</a>
+  <div class="drawer-divider"></div>
+  <div class="drawer-btns">
+    <a href="login.html" class="drawer-login">Login</a>
+    <a href="signup.html" class="drawer-signup">Sign Up Free</a>
+  </div>
+</div>
+
+
+<!-- Background SVG -->
+<svg class="bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="rg1" cx="75%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#1a1f2e" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#0e1117" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rg2" cx="25%" cy="80%" r="45%">
+      <stop offset="0%" stop-color="#f5c842" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0e1117" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rg3" cx="50%" cy="50%" r="40%">
+      <stop offset="0%" stop-color="#12161f" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#0e1117" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1440" height="900" fill="#0e1117"/>
+  <rect width="1440" height="900" fill="url(#rg1)"/>
+  <rect width="1440" height="900" fill="url(#rg2)"/>
+  <rect width="1440" height="900" fill="url(#rg3)"/>
+
+  <!-- Swirl fluid shapes -->
+  <ellipse cx="1100" cy="180" rx="520" ry="320" fill="#12161f" opacity="0.5" transform="rotate(-18 1100 180)"/>
+  <ellipse cx="200" cy="720" rx="400" ry="260" fill="#1a1f2e" opacity="0.3" transform="rotate(12 200 720)"/>
+  <path d="M800 -50 Q1300 100 1400 400 Q1440 650 1100 850 Q800 1000 500 800 Q100 600 300 350 Q500 100 800 -50Z" fill="#12161f" opacity="0.4"/>
+
+  <!-- Concentric rings – centre focus -->
+  <circle cx="720" cy="450" r="180" fill="none" stroke="rgba(245,200,66,0.04)" stroke-width="1"/>
+  <circle cx="720" cy="450" r="280" fill="none" stroke="rgba(245,200,66,0.03)" stroke-width="1"/>
+  <circle cx="720" cy="450" r="380" fill="none" stroke="rgba(245,200,66,0.02)" stroke-width="1"/>
+  <circle cx="720" cy="450" r="500" fill="none" stroke="rgba(245,200,66,0.015)" stroke-width="1"/>
+
+  <!-- Diagonal grid lines -->
+  <line x1="0" y1="300" x2="1440" y2="300" stroke="rgba(255,255,255,0.015)" stroke-width="0.5"/>
+  <line x1="0" y1="600" x2="1440" y2="600" stroke="rgba(255,255,255,0.015)" stroke-width="0.5"/>
+  <line x1="300" y1="0" x2="300" y2="900" stroke="rgba(255,255,255,0.01)" stroke-width="0.5"/>
+  <line x1="1140" y1="0" x2="1140" y2="900" stroke="rgba(255,255,255,0.01)" stroke-width="0.5"/>
+
+  <!-- Abstract broken path / glitch lines to represent error -->
+  <path d="M600 400 L660 380 L620 420 L680 400 L640 440" stroke="rgba(245,200,66,0.15)" stroke-width="1.5" fill="none"/>
+  <path d="M760 380 L820 360 L780 400 L840 380" stroke="rgba(245,200,66,0.1)" stroke-width="1" fill="none"/>
+
+  <!-- Bottom accent shape -->
+  <path d="M0 780 Q200 720 400 780 Q600 840 800 780 Q1000 720 1200 780 Q1360 820 1440 800 L1440 900 L0 900Z" fill="#12161f" opacity="0.4"/>
+</svg>
+
+<!-- Floating particles (JS-generated) -->
+<div id="particles"></div>
+
+<!-- MAIN CONTENT -->
+<main class="content">
+  <!-- Ghost 404 number -->
+  <div class="error-number">404</div>
+
+  <!-- Eyebrow -->
+  <div class="error-eyebrow">Page Not Found</div>
+
+  <!-- Headline -->
+  <h1 class="error-title">
+    This Page Has<br><em>Left the Organisation</em>
+  </h1>
+
+  <!-- Description -->
+  <p class="error-desc">
+    The page you're looking for may have been moved, restructured, or simply doesn't exist. Even the best talent strategy has gaps — let's get you back on track.
+  </p>
+
+  <!-- Action buttons -->
+  <div class="btn-group">
+    <a href="index.html" class="btn-primary-404">Go Home</a>
+    <a href="javascript:history.back()" class="btn-outline-404">Back to Page</a>
+  </div>
+</main>
+
+<!-- Footer note -->
+<p class="footer-note">
+  © 2026 StacklyHR. All rights reserved. &nbsp;·&nbsp;
+  <a href="index.html">stacklyhr.com</a>
+</p>
+
+<script>
+  /* Navigation scroll and mobile drawer toggles */
+  const nav = document.getElementById('mainNav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 20));
+  
+  const btn = document.getElementById('hamburger');
+  const drawer = document.getElementById('navDrawer');
+  if (btn && drawer) {
+    btn.addEventListener('click', () => {
+      btn.classList.toggle('open');
+      drawer.classList.toggle('open');
+      document.body.style.overflow = drawer.classList.contains('open') ? 'hidden' : '';
+    });
+  }
+
+  /* Floating particles */
+  const wrap = document.getElementById('particles');
+  const count = 14;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 60 + 20;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random() * 100}%;
+      animation-duration:${Math.random() * 18 + 12}s;
+      animation-delay:${Math.random() * 12}s;
+      opacity:${Math.random() * 0.4 + 0.05};
+    `;
+    wrap.appendChild(p);
+  }
+
+  /* Subtle parallax on mouse move */
+  document.addEventListener('mousemove', e => {
+    const xPct = (e.clientX / window.innerWidth - 0.5) * 2;
+    const yPct = (e.clientY / window.innerHeight - 0.5) * 2;
+    const errNum = document.querySelector('.error-number');
+    if (errNum) {
+      errNum.style.transform = `translate(${xPct * 8}px, ${yPct * 4}px)`;
+    }
+  });
+</script>
+<script src="cursor.js"></script>
+</body>
+</html>

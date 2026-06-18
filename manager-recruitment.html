@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recruitment & Requisitions – NexusHR</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cursor.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0d1b3e;
+    --navy-dark: #08112a;
+    --blue: #1a3a7c;
+    --accent: #2b7fff;
+    --accent-light: #5ba3ff;
+    --gold: #c9a84c;
+    --off-white: #f5f7fc;
+    --border: #e2e8f4;
+    --text: #1a2240;
+    --text-muted: #7a8aaa;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+  }
+  body { font-family: var(--font-sans); background: var(--off-white); color: var(--text); display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    background: #0a1526;
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0;
+    overflow-y: auto; z-index: 50;
+  }
+  .sidebar-brand { padding: 28px 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-brand a { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: #fff; text-decoration: none; }
+  .sidebar-brand a span { color: var(--gold); }
+  .sidebar-brand p { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; letter-spacing: 0.5px; }
+  .sidebar-section-label { padding: 24px 24px 10px; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+  .sidebar-nav { list-style: none; padding: 0 12px; }
+  .sidebar-nav li { margin-bottom: 2px; }
+  .sidebar-nav a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.6); transition: all 0.2s; }
+  .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .sidebar-nav a.active { background: var(--gold); color: #0a1526; }
+  .sidebar-nav a .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .sidebar-user { margin-top: auto; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #0a1526; flex-shrink: 0; }
+  .user-info p { font-size: 13px; font-weight: 600; color: #fff; }
+  .user-info span { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .logout-btn { margin-left: auto; background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.4); font-size: 16px; padding: 4px; transition: color 0.2s; }
+  .logout-btn:hover { color: #fff; }
+
+  .main-content { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 0 40px; height: 72px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+  .topbar-left h1 { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--navy-dark); }
+  .topbar-left p { font-size: 13px; color: var(--text-muted); }
+  .topbar-actions { display: flex; align-items: center; gap: 16px; }
+  .ua-gold { width: 40px; height: 40px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #0a1526; cursor: pointer; }
+
+  .page-body { padding: 36px 40px; flex: 1; }
+
+  .card { background: #fff; border-radius: 10px; border: 1px solid var(--border); padding: 28px; margin-bottom: 24px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--navy-dark); }
+  .card-title-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Vacancy pipeline */
+  .pipeline-stage { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .pipeline-stage:last-child { border-bottom: none; }
+  .pipeline-label { font-size: 13px; color: var(--navy-dark); flex: 1; }
+  .pipeline-count-badge { font-size: 13px; font-weight: 700; color: var(--accent); min-width: 30px; text-align: right; }
+  .pipeline-bar-wrap { width: 180px; }
+  .pipeline-bar { height: 8px; background: #e8ecf5; border-radius: 4px; }
+  .pipeline-bar-fill { height: 100%; border-radius: 4px; background: var(--gold); }
+
+  /* Table styling */
+  .req-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .req-table th {
+    text-align: left; font-size: 10px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text-muted); padding: 0 12px 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .req-table td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 13px; }
+  .req-table tr:last-child td { border-bottom: none; }
+  .req-title { font-weight: 600; color: var(--navy-dark); }
+  
+  .badge { display: inline-block; padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-active { background: #e6f6ff; color: #0077b6; }
+  .badge-hiring { background: #f0fff4; color: #2d8a4e; }
+  .badge-hold { background: #fff5f5; color: #c53030; }
+
+  .filter-bar {
+    display: flex; gap: 16px; margin-bottom: 20px; align-items: center;
+    background: var(--off-white); padding: 12px 16px; border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .filter-select {
+    padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 12px; outline: none; background: #fff; cursor: pointer;
+  }
+  .btn-gold {
+    background: var(--gold); color: #0a1526; border: none;
+    padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: opacity 0.2s;
+  }
+  .btn-gold:hover { opacity: 0.9; }
+
+  /* ─── RESPONSIVE ─── */
+  .mobile-toggle { display: none; }
+  .sidebar-overlay { display: none; }
+
+  @media (max-width: 992px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      width: 260px;
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main-content {
+      margin-left: 0;
+      width: 100%;
+    }
+    .topbar {
+      padding: 0 20px;
+    }
+    .page-body {
+      padding: 24px 20px;
+    }
+    .mobile-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 17, 42, 0.5);
+      z-index: 45;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.3s ease;
+      display: none;
+    }
+    .sidebar-overlay.active {
+      display: block;
+    }
+
+    /* Grids */
+    .metrics-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .two-col, .three-col {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .actions-grid {
+      grid-template-columns: 1fr;
+    }
+    /* Make table scrollable on small devices */
+    .card {
+      overflow-x: auto;
+    }
+    /* Make filter-bar wrap on mobile */
+    .filter-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+    .topbar-left h1 {
+      font-size: 18px;
+    }
+    .topbar-search {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="dashboard-manager.html"> <img src="logo1.webp" class="nav-logo-img" alt="Stackly Logo" style="width:auto;height: 30px;"></a>
+    <p>HR Manager Portal</p>
+  </div>
+  <span class="sidebar-section-label">Navigation</span>
+  <ul class="sidebar-nav">
+    <li><a href="dashboard-manager.html"><span class="nav-icon">📊</span> Overview</a></li>
+    <li><a href="manager-headcount.html"><span class="nav-icon">👥</span> Headcount</a></li>
+    <li><a href="manager-recruitment.html" class="active"><span class="nav-icon">📢</span> Recruitment</a></li>
+    <li><a href="manager-demographics.html"><span class="nav-icon">🥧</span> Demographics</a></li>
+    <li><a href="manager-tasks.html"><span class="nav-icon">✅</span> Upcoming Tasks</a></li>
+  </ul>
+
+  <span class="sidebar-section-label">Session</span>
+  <ul class="sidebar-nav">
+    <li><a href="index.html"><span class="nav-icon">🚪</span> Logout</a></li>
+  </ul>
+  <div class="sidebar-user">
+    <div class="user-avatar">RV</div>
+    <div class="user-info">
+      <p>Rajan Venkat</p>
+      <span>HR Manager</span>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='login.html'" title="Sign out">↩</button>
+  </div>
+</aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="mobile-toggle" id="menuToggle">☰</button>
+        <div class="topbar-left">
+          <h1>Recruitment & Talent Acquisition</h1>
+          <p>Manage job requisitions, pipeline progression, and recruitment metrics</p>
+        </div>
+      </div>
+    <div class="topbar-actions">
+      <div class="ua-gold">RV</div>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- Pipeline summary -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Hiring Funnel Progression</div>
+          <div class="card-title-sub">Aggregate statistics for 34 open vacancies</div>
+        </div>
+      </div>
+      <div class="pipeline-stage">
+        <div class="pipeline-label">📢 Sourcing</div>
+        <div class="pipeline-bar-wrap"><div class="pipeline-bar"><div class="pipeline-bar-fill" style="width:100%"></div></div></div>
+        <div class="pipeline-count-badge">142 applicants</div>
+      </div>
+      <div class="pipeline-stage">
+        <div class="pipeline-label">📋 Applied</div>
+        <div class="pipeline-bar-wrap"><div class="pipeline-bar"><div class="pipeline-bar-fill" style="width:80%"></div></div></div>
+        <div class="pipeline-count-badge">96 profiles</div>
+      </div>
+      <div class="pipeline-stage">
+        <div class="pipeline-label">📞 Phone Screen</div>
+        <div class="pipeline-bar-wrap"><div class="pipeline-bar"><div class="pipeline-bar-fill" style="width:55%"></div></div></div>
+        <div class="pipeline-count-badge">58 screenings</div>
+      </div>
+      <div class="pipeline-stage">
+        <div class="pipeline-label">🤝 Interview</div>
+        <div class="pipeline-bar-wrap"><div class="pipeline-bar"><div class="pipeline-bar-fill" style="width:35%"></div></div></div>
+        <div class="pipeline-count-badge">34 scheduled</div>
+      </div>
+      <div class="pipeline-stage">
+        <div class="pipeline-label">✅ Offer Stage</div>
+        <div class="pipeline-bar-wrap"><div class="pipeline-bar"><div class="pipeline-bar-fill" style="width:18%"></div></div></div>
+        <div class="pipeline-count-badge">12 extended</div>
+      </div>
+    </div>
+
+    <!-- Job Requisition List -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Active Job Requisitions</div>
+          <div class="card-title-sub">Track individual recruitment status and assigned recruiters</div>
+        </div>
+        <a href="404.html" class="btn-gold">Create Requisition</a>
+      </div>
+
+      <div class="filter-bar">
+        <span style="font-size:12px; color:var(--text-muted);">Filter:</span>
+        <select class="filter-select">
+          <option value="">All Statuses</option>
+          <option value="open">Open / Hiring</option>
+          <option value="hold">On Hold</option>
+        </select>
+        <select class="filter-select">
+          <option value="">All Departments</option>
+          <option value="eng">Engineering</option>
+          <option value="sales">Sales & Mktg</option>
+          <option value="product">Product & Design</option>
+        </select>
+      </div>
+
+      <table class="req-table">
+        <thead>
+          <tr>
+            <th>Requisition ID</th>
+            <th>Role Title</th>
+            <th>Department</th>
+            <th>Total Applicants</th>
+            <th>Pipeline Status</th>
+            <th>Assigned Recruiter</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>REQ-0021</td>
+            <td><span class="req-title">Engineering Director</span></td>
+            <td>Engineering</td>
+            <td>47 applicants</td>
+            <td><span class="badge badge-hiring">Offer Stage</span></td>
+            <td>Rajan Venkat</td>
+          </tr>
+          <tr>
+            <td>REQ-0022</td>
+            <td><span class="req-title">Senior React Developer</span></td>
+            <td>Engineering</td>
+            <td>68 applicants</td>
+            <td><span class="badge badge-active">Interviews</span></td>
+            <td>Aisha Kapoor</td>
+          </tr>
+          <tr>
+            <td>REQ-0024</td>
+            <td><span class="req-title">Product Designer (UI/UX)</span></td>
+            <td>Product & Design</td>
+            <td>32 applicants</td>
+            <td><span class="badge badge-active">Phone Screen</span></td>
+            <td>Aisha Kapoor</td>
+          </tr>
+          <tr>
+            <td>REQ-0025</td>
+            <td><span class="req-title">Marketing Campaign Lead</span></td>
+            <td>Sales & Marketing</td>
+            <td>19 applicants</td>
+            <td><span class="badge badge-hold">On Hold</span></td>
+            <td>Rajan Venkat</td>
+          </tr>
+          <tr>
+            <td>REQ-0026</td>
+            <td><span class="req-title">Compensation Analyst</span></td>
+            <td>HR & Admin</td>
+            <td>14 applicants</td>
+            <td><span class="badge badge-hiring">Sourcing</span></td>
+            <td>Rajan Venkat</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+
+  if (menuToggle && sidebar && overlay) {
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    });
+  }
+</script>
+
+<script src="cursor.js"></script>
+</body>
+</html>

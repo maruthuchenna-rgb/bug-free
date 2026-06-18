@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick Actions – NexusHR</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cursor.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0d1b3e;
+    --navy-dark: #08112a;
+    --navy-mid: #152347;
+    --blue: #1a3a7c;
+    --accent: #2b7fff;
+    --accent-light: #5ba3ff;
+    --gold: #c9a84c;
+    --off-white: #f5f7fc;
+    --border: #e2e8f4;
+    --text: #1a2240;
+    --text-muted: #7a8aaa;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+  }
+  body { font-family: var(--font-sans); background: var(--off-white); color: var(--text); display: flex; min-height: 100vh; }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    background: var(--navy-dark);
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0;
+    overflow-y: auto; z-index: 50;
+  }
+  .sidebar-brand {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-brand a {
+    font-family: var(--font-serif);
+    font-size: 22px; font-weight: 700;
+    color: #fff; text-decoration: none;
+  }
+  .sidebar-brand a span { color: var(--accent-light); }
+  .sidebar-brand p { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; letter-spacing: 0.5px; }
+  .sidebar-section-label {
+    padding: 24px 24px 10px;
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: rgba(255,255,255,0.3);
+  }
+  .sidebar-nav { list-style: none; padding: 0 12px; }
+  .sidebar-nav li { margin-bottom: 2px; }
+  .sidebar-nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border-radius: 8px;
+    text-decoration: none; font-size: 14px; font-weight: 500;
+    color: rgba(255,255,255,0.6);
+    transition: all 0.2s;
+  }
+  .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .sidebar-nav a.active { background: var(--accent); color: #fff; }
+  .sidebar-nav a .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .sidebar-user {
+    margin-top: auto; padding: 20px 24px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .user-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent); display: flex; align-items: center;
+    justify-content: center; font-size: 14px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+  .user-info p { font-size: 13px; font-weight: 600; color: #fff; }
+  .user-info span { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .logout-btn {
+    margin-left: auto; background: none; border: none;
+    cursor: pointer; color: rgba(255,255,255,0.4);
+    font-size: 16px; padding: 4px;
+    transition: color 0.2s;
+  }
+  .logout-btn:hover { color: #fff; }
+
+  /* ─── MAIN CONTENT ─── */
+  .main-content {
+    margin-left: 260px; flex: 1;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 0 40px; height: 72px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 40;
+  }
+  .topbar-left h1 {
+    font-family: var(--font-serif);
+    font-size: 22px; font-weight: 700; color: var(--navy-dark);
+  }
+  .topbar-left p { font-size: 13px; color: var(--text-muted); }
+  .topbar-actions { display: flex; align-items: center; gap: 16px; }
+  .topbar-search {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--off-white); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 14px;
+  }
+  .topbar-search input {
+    border: none; background: none; outline: none;
+    font-size: 13px; color: var(--text); width: 200px;
+  }
+  .topbar-search input::placeholder { color: var(--text-muted); }
+  .notif-btn {
+    width: 40px; height: 40px; border-radius: 8px;
+    background: var(--off-white); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px; position: relative;
+  }
+  .notif-dot {
+    position: absolute; top: 8px; right: 8px;
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    border: 2px solid #fff;
+  }
+
+  /* ─── PAGE BODY ─── */
+  .page-body { padding: 36px 40px; flex: 1; }
+
+  /* ─── GRID LAYOUT ─── */
+  .actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: #fff; border-radius: 10px;
+    border: 1px solid var(--border); padding: 28px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--navy-dark); display: flex; align-items: center; gap: 8px; }
+  .card-title-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ─── FORMS ─── */
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--navy-dark); margin-bottom: 6px; }
+  .form-control {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; outline: none; background: var(--off-white); transition: border-color 0.2s;
+  }
+  .form-control:focus { border-color: var(--accent); background: #fff; }
+  .btn-submit {
+    width: 100%; background: var(--accent); color: #fff; border: none;
+    padding: 11px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background 0.2s; text-align: center;
+  }
+  .btn-submit:hover { background: #1a6fe6; }
+
+  /* ─── FILE UPLOAD MOCK ─── */
+  .upload-area {
+    border: 2px dashed var(--border); border-radius: 8px; padding: 24px;
+    text-align: center; cursor: pointer; transition: border-color 0.2s;
+    background: var(--off-white);
+  }
+  .upload-area:hover { border-color: var(--accent); background: #f0f6ff; }
+  .upload-icon { font-size: 28px; margin-bottom: 8px; }
+  .upload-text { font-size: 12px; color: var(--text-muted); }
+  .upload-text strong { color: var(--accent); }
+
+  /* ─── RESPONSIVE ─── */
+  .mobile-toggle { display: none; }
+  .sidebar-overlay { display: none; }
+
+  @media (max-width: 992px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      width: 260px;
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main-content {
+      margin-left: 0;
+      width: 100%;
+    }
+    .topbar {
+      padding: 0 20px;
+    }
+    .page-body {
+      padding: 24px 20px;
+    }
+    .mobile-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 17, 42, 0.5);
+      z-index: 45;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.3s ease;
+      display: none;
+    }
+    .sidebar-overlay.active {
+      display: block;
+    }
+
+    /* Grids */
+    .metrics-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .two-col, .three-col {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .actions-grid {
+      grid-template-columns: 1fr;
+    }
+    /* Make table scrollable on small devices */
+    .card {
+      overflow-x: auto;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+    .topbar-left h1 {
+      font-size: 18px;
+    }
+    .topbar-search {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="dashboard-consultant.html"> <img src="logo1.webp" class="nav-logo-img" alt="Stackly Logo" style="width:auto;height: 30px;"></a>
+    <p>HR Consultant Portal</p>
+  </div>
+
+  <span class="sidebar-section-label">Navigation</span>
+  <ul class="sidebar-nav">
+    <li><a href="dashboard-consultant.html"><span class="nav-icon">📊</span> Overview</a></li>
+    <li><a href="consultant-projects.html"><span class="nav-icon">💼</span> My Projects</a></li>
+    <li><a href="consultant-activity.html"><span class="nav-icon">🔔</span> Client Activity</a></li>
+    <li><a href="consultant-actions.html" class="active"><span class="nav-icon">⚡</span> Quick Actions</a></li>
+    <li><a href="consultant-analytics.html"><span class="nav-icon">📈</span> Hours Analytics</a></li>
+  </ul>
+
+  <span class="sidebar-section-label">Session</span>
+  <ul class="sidebar-nav">
+    <li><a href="index.html"><span class="nav-icon">🚪</span> Logout</a></li>
+  </ul>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">AK</div>
+    <div class="user-info">
+      <p>Aisha Kapoor</p>
+      <span>Senior Consultant</span>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='login.html'" title="Sign out">↩</button>
+  </div>
+</aside>
+
+<!-- ─── MAIN ─── -->
+<div class="main-content">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <button class="mobile-toggle" id="menuToggle">☰</button>
+      <div class="topbar-left">
+        <h1>Quick Actions Workspace</h1>
+        <p>Log client hours, submit deliverables, and schedule meetings</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+      <div class="user-avatar" style="width:40px;height:40px;font-size:13px;cursor:pointer;">AK</div>
+    </div>
+  </div>
+
+  <!-- Page body -->
+  <div class="page-body">
+    <div class="actions-grid">
+      
+      <!-- LOG HOURS FORM -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📝 Log Billable Hours</div>
+            <div class="card-title-sub">Submit consultant timesheet entry for project billing</div>
+          </div>
+        </div>
+        <form onsubmit="alert('Hours logged successfully!'); this.reset(); return false;">
+          <div class="form-group">
+            <label class="form-label">Client Engagement</label>
+            <select class="form-control" required>
+              <option value="">Select Client...</option>
+              <option value="meridian">Meridian Finance (Talent Strategy)</option>
+              <option value="vertex">Vertex Technologies (Culture Trans.)</option>
+              <option value="sundaram">Sundaram Group (HR Analytics)</option>
+              <option value="bluesky">BlueSky Logistics (Compliance Audit)</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div>
+              <label class="form-label">Date Completed</label>
+              <input type="date" class="form-control" required>
+            </div>
+            <div>
+              <label class="form-label">Hours Spent</label>
+              <input type="number" step="0.5" min="0.5" max="24" placeholder="e.g. 4.5" class="form-control" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Work Description Summary</label>
+            <input type="text" placeholder="Detail the deliverables worked on..." class="form-control" required>
+          </div>
+          <a href="404.html" class="btn-submit" style="text-decoration: none;">Submit Hours Entry</a>
+        </form>
+      </div>
+
+      <!-- SUBMIT REPORT FORM -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📤 Submit Project Report</div>
+            <div class="card-title-sub">Upload report drafts or final templates for admin review</div>
+          </div>
+        </div>
+        <form onsubmit="alert('Report submitted successfully!'); this.reset(); return false;">
+          <div class="form-group">
+            <label class="form-label">Client & Deliverable Type</label>
+            <select class="form-control" required>
+              <option value="">Select Project...</option>
+              <option value="meridian">Meridian Finance (Org Assessment)</option>
+              <option value="vertex">Vertex Technologies (Change Management Playbook)</option>
+              <option value="sundaram">Sundaram Group (Retention Report)</option>
+              <option value="bluesky">BlueSky Logistics (Compliance Summary)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Upload Report File (.pdf, .docx, .xlsx)</label>
+            <div class="upload-area">
+              <div class="upload-icon">📁</div>
+              <div class="upload-text">Drag files here or <strong>browse computer</strong></div>
+            </div>
+          </div>
+          <a href="404.html" class="btn-submit" style="background:var(--navy); margin-top: 10px; text-decoration: none;" >Submit File for Review</a>
+        </form>
+      </div>
+
+      <!-- BOOK MEETING FORM -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📅 Schedule Client Meeting</div>
+            <div class="card-title-sub">Book alignment sessions, steering committee calls, or interviews</div>
+          </div>
+        </div>
+        <form onsubmit="alert('Meeting scheduled and calendar invitations dispatched!'); this.reset(); return false;">
+          <div class="form-group">
+            <label class="form-label">Participant Client</label>
+            <select class="form-control" required>
+              <option value="">Select Attendee Group...</option>
+              <option value="meridian">Meridian Finance Executive Team</option>
+              <option value="vertex">Vertex HR Alignment Group</option>
+              <option value="sundaram">Sundaram CHRO Office</option>
+              <option value="bluesky">BlueSky Operations Leadership</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:grid; grid-template-columns:1.5fr 1fr; gap:16px;">
+            <div>
+              <label class="form-label">Meeting Title / Subject</label>
+              <input type="text" placeholder="e.g. Q2 Review Prep" class="form-control" required>
+            </div>
+            <div>
+              <label class="form-label">Duration</label>
+              <select class="form-control" required>
+                <option value="30">30 minutes</option>
+                <option value="45">45 minutes</option>
+                <option value="60" selected>1 hour</option>
+                <option value="90">1.5 hours</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div>
+              <label class="form-label">Date</label>
+              <input type="date" class="form-control" required>
+            </div>
+            <div>
+              <label class="form-label">Start Time</label>
+              <input type="time" class="form-control" required>
+            </div>
+          </div>
+          <a href="404.html" class="btn-submit" style="text-decoration: none;">Dispatch Calendar Invites</a>
+        </form>
+      </div>
+
+      <!-- RUN ANALYSIS MOCK -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📊 Run Analytics Job</div>
+            <div class="card-title-sub">Trigger workforce data models and export analytics files</div>
+          </div>
+        </div>
+        <form onsubmit="alert('Model runs initiated in background. You will receive an inbox notification once processing completes.'); this.reset(); return false;">
+          <div class="form-group">
+            <label class="form-label">Target Dataset</label>
+            <select class="form-control" required>
+              <option value="">Select Client Dataset...</option>
+              <option value="sundaram">Sundaram Group — Q1 Attrition Logs</option>
+              <option value="global">Global Retail Corp — Compensation Matrix</option>
+              <option value="vertex">Vertex Technologies — Employee Engagement Survey</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Prediction Model Type</label>
+            <select class="form-control" required>
+              <option value="churn">Employee Retention / Churn Risk Model</option>
+              <option value="comp">Compensation Benchmarking Index</option>
+              <option value="diversity">Diversity & Inclusion Metrics Audit</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Options</label>
+            <div style="display:flex; gap:12px; font-size:12px; margin-top:8px;">
+              <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" checked> Send CSV to Email</label>
+              <label style="display:inline-flex; align-items:center; gap:4px;"><input type="checkbox" checked> Refresh Dashboard Charts</label>
+            </div>
+          </div>
+          <a href="404.html" class="btn-submit" style="background:var(--accent-light); color:var(--navy-dark); font-weight:700; margin-top: 15px; text-decoration: none;">Initiate Modeling Pipeline</a>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+
+  if (menuToggle && sidebar && overlay) {
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    });
+  }
+</script>
+
+<script src="cursor.js"></script>
+</body>
+</html>

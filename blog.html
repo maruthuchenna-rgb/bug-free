@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog – StacklyHR</title>
+<meta name="description" content="Insights, trends, and best practices in HR, talent management, and organizational development from the StacklyHR team.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cursor.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --dark:#0e1117;--dark2:#12161f;--dark3:#1a1f2e;
+  --yellow:#f5c842;--yellow2:#e8b800;
+  --accent:#2b7fff;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Inter',system-ui,sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--dark);color:#fff;overflow-x:hidden}
+
+/* ═══ SHARED NAV ═══ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;justify-content:space-between;padding:0 56px;height:70px;background:rgba(14,17,23,.97);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.07);transition:box-shadow .3s}
+.nav.scrolled{box-shadow:0 4px 32px rgba(0,0,0,.45)}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo-box{width:34px;height:34px;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:15px;color:var(--dark);border-radius:5px}
+.nav-logo-text{font-family:var(--serif);font-size:19px;font-weight:700;color:#fff;letter-spacing:-.3px}
+.nav-links{display:flex;align-items:center;gap:2px}
+.nav-links a{color:rgba(255,255,255,.65);text-decoration:none;font-size:13.5px;font-weight:500;padding:7px 16px;border-radius:6px;transition:color .18s,background .18s;position:relative}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.nav-links a.active{color:var(--yellow)}
+.nav-links a.active::after{content:'';position:absolute;bottom:-1px;left:16px;right:16px;height:2px;background:var(--yellow);border-radius:2px}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.btn-login{border:1.5px solid rgba(255,255,255,.22);color:rgba(255,255,255,.8);padding:8px 18px;font-size:11.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;text-decoration:none;border-radius:5px;transition:border-color .2s,color .2s}
+.btn-login:hover{border-color:#fff;color:#fff}
+.btn-signup{background:var(--yellow);color:var(--dark);padding:9px 20px;font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;text-decoration:none;border-radius:5px;transition:background .2s,transform .15s}
+.btn-signup:hover{background:var(--yellow2);transform:translateY(-1px)}
+.nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;border:none;background:none}
+.nav-hamburger span{display:block;width:22px;height:2px;background:rgba(255,255,255,.85);border-radius:2px;transition:all .25s}
+.nav-hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-hamburger.open span:nth-child(2){opacity:0}
+.nav-hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.nav-drawer{display:none;position:fixed;top:70px;left:0;right:0;bottom:0;background:rgba(10,13,22,.98);z-index:998;padding:28px 24px 40px;overflow-y:auto;flex-direction:column;gap:4px;transform:translateX(100%);transition:transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)}
+.nav-drawer.open{transform:translateX(0)}
+.nav-drawer a{display:block;color:rgba(255,255,255,.75);text-decoration:none;font-size:18px;font-weight:500;padding:14px 18px;border-radius:9px;transition:background .15s,color .15s}
+.nav-drawer a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-drawer a.active{color:var(--yellow)}
+.drawer-divider{height:1px;background:rgba(255,255,255,.07);margin:14px 0}
+.drawer-btns{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.drawer-btns a{display:block;text-align:center;border-radius:9px;font-weight:700;font-size:13px;letter-spacing:.8px;text-transform:uppercase;padding:11px 16px;text-decoration:none}
+.drawer-login{border:1.5px solid rgba(255,255,255,.2);color:#fff}
+.drawer-signup{background:var(--yellow);color:var(--dark)}
+
+/* ═══ PAGE HERO (SPLIT LAYOUT) ═══ */
+.page-hero{min-height:100vh;width:100%;display:grid;grid-template-columns:46% 54%;background:var(--dark);align-items:stretch;position:relative;overflow:hidden}
+.page-hero-bg{grid-column:2;grid-row:1;position:relative;height:100%;width:100%;z-index:1;overflow:hidden}
+.hero-slides-inner{display:flex;width:300%;height:100%;transition:transform 1.2s cubic-bezier(0.76, 0, 0.24, 1)}
+.hero-slide{width:33.333%;height:100%;background-size:cover;background-position:center;background-repeat:no-repeat;flex-shrink:0;filter:brightness(1.1) contrast(1.05)}
+.hero-glass-card{grid-column:1;grid-row:1;background:rgba(14,20,32,0.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.11);padding:48px 40px;border-radius:18px;max-width:520px;width:90%;margin:0 auto;box-shadow:0 24px 80px rgba(0,0,0,0.55);z-index:2;position:relative;text-align:left;align-self:center}
+.hero-tag{display:inline-block;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.28);color:var(--yellow);font-size:10.5px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:20px}
+.hero-glass-card h1{font-family:var(--serif);font-size:clamp(28px,3.5vw,46px);font-weight:700;color:#fff;margin-bottom:18px;line-height:1.15;text-shadow:0 4px 20px rgba(0,0,0,0.35)}
+.hero-glass-card h1 em{color:var(--yellow);font-style:normal}
+.hero-glass-card p{font-size:14.5px;line-height:1.75;color:rgba(255,255,255,0.85);max-width:100%;margin:0 0 32px 0;text-shadow:0 2px 10px rgba(0,0,0,0.25)}
+
+/* Search */
+.search-wrap{display:flex;max-width:480px;margin:0;gap:0}
+.search-input{flex:1;padding:13px 18px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-right:none;border-radius:7px 0 0 7px;color:#fff;font-size:14px;font-family:var(--sans);outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--yellow)}
+.search-input::placeholder{color:rgba(255,255,255,.28)}
+.search-btn{padding:13px 20px;background:var(--yellow);color:var(--dark);border:none;border-radius:0 7px 7px 0;font-weight:700;font-size:13px;cursor:pointer;transition:background .2s}
+.search-btn:hover{background:var(--yellow2)}
+
+/* ═══ CATEGORY TABS ═══ */
+.blog-section{padding:60px 56px 90px;background:var(--dark)}
+.blog-inner{max-width:1200px;margin:0 auto}
+.cat-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:48px}
+.cat-tab{padding:7px 18px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:.5px;cursor:pointer;transition:all .2s;border:none;font-family:var(--sans)}
+.cat-tab.all{background:var(--yellow);color:var(--dark)}
+.cat-tab:not(.all){background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.1)}
+.cat-tab:not(.all):hover{background:rgba(255,255,255,.1);color:#fff}
+
+/* Featured Post */
+.featured-post{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--dark2);border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;margin-bottom:48px;transition:box-shadow .2s;opacity:0}
+.featured-post:hover{box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.featured-img{background:linear-gradient(135deg,#1a1f2e,#0e1117);display:flex;align-items:center;justify-content:center;padding:48px;min-height:300px}
+.featured-img-inner{width:100%;max-width:340px}
+.featured-content{padding:48px 44px;display:flex;flex-direction:column;justify-content:center}
+.post-category{display:inline-block;background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.28);color:var(--yellow);font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:16px}
+.featured-title{font-family:var(--serif);font-size:26px;font-weight:700;color:#fff;margin-bottom:14px;line-height:1.2}
+.post-excerpt{font-size:14px;line-height:1.75;color:rgba(255,255,255,.48);margin-bottom:22px}
+.post-meta{display:flex;align-items:center;gap:16px;font-size:12px;color:rgba(255,255,255,.32);margin-bottom:22px}
+.post-meta span{display:flex;align-items:center;gap:5px}
+.read-link{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--yellow);text-decoration:none;transition:gap .2s}
+.read-link:hover{gap:10px}
+
+/* Blog Grid */
+.blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.blog-card{background:var(--dark2);border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s;opacity:0}
+.blog-card:hover{transform:translateY(-5px);box-shadow:0 16px 48px rgba(0,0,0,.3);border-color:rgba(245,200,66,.2)}
+.card-img{height:160px;display:flex;align-items:center;justify-content:center;font-size:48px;background:var(--dark3);position:relative;overflow:hidden}
+.card-img::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(43,127,255,.08),rgba(245,200,66,.04))}
+.card-body{padding:22px 22px 24px}
+.card-category{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--yellow);margin-bottom:10px}
+.card-title{font-family:var(--serif);font-size:17px;font-weight:700;color:#fff;margin-bottom:10px;line-height:1.3}
+.card-excerpt{font-size:13px;line-height:1.7;color:rgba(255,255,255,.42);margin-bottom:16px}
+.card-meta{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.28)}
+.card-read-link{color:var(--yellow);text-decoration:none;font-weight:600;font-size:11px;transition:color .2s}
+.card-read-link:hover{color:#fff}
+
+/* Newsletter */
+.newsletter{background:var(--dark3);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:44px;text-align:center;margin-top:56px;opacity:0;transform:scale(0.95)}
+.newsletter h3{font-family:var(--serif);font-size:26px;font-weight:700;color:#fff;margin-bottom:10px}
+.newsletter p{font-size:14px;color:rgba(255,255,255,.45);margin-bottom:26px}
+.newsletter-form{display:flex;max-width:420px;margin:0 auto;gap:0}
+.nl-input{flex:1;padding:13px 18px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-right:none;border-radius:7px 0 0 7px;color:#fff;font-size:14px;font-family:var(--sans);outline:none}
+.nl-input:focus{border-color:var(--yellow)}
+.nl-input::placeholder{color:rgba(255,255,255,.25)}
+.nl-btn{padding:13px 22px;background:var(--yellow);color:var(--dark);border:none;border-radius:0 7px 7px 0;font-weight:700;font-size:12px;cursor:pointer;transition:background .2s;font-family:var(--sans);letter-spacing:.5px}
+.nl-btn:hover{background:var(--yellow2)}
+
+/* CTA */
+.cta-band{padding:90px 56px;text-align:center;background:linear-gradient(135deg,#08112a 0%,#1a3a7c 100%);position:relative;overflow:hidden}
+.cta-band::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 50% 50%,rgba(245,200,66,.06),transparent)}
+.cta-band h2{font-family:var(--serif);font-size:clamp(26px,3.5vw,44px);font-weight:700;color:#fff;margin-bottom:14px;position:relative}
+.cta-band p{font-size:16px;color:rgba(255,255,255,.52);margin-bottom:32px;position:relative}
+.cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative}
+.btn-primary{display:inline-block;background:var(--yellow);color:var(--dark);padding:14px 30px;font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border-radius:5px;transition:background .2s,transform .15s}
+.btn-primary:hover{background:var(--yellow2);transform:translateY(-1px)}
+.btn-outline{display:inline-block;border:1.5px solid rgba(255,255,255,.3);color:#fff;padding:13px 28px;font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border-radius:5px;transition:border-color .2s}
+.btn-outline:hover{border-color:#fff}
+
+/* ─── FOOTER ─── */
+footer{
+  background:var(--dark);
+  padding:64px 64px 40px;
+}
+.footer-top{
+  display:grid;grid-template-columns:1.8fr 1fr 1fr 1.3fr;
+  gap:48px;margin-bottom:56px;
+}
+.footer-logo-wrap{margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.footer-logo-icon{
+  width:40px;height:40px;background:var(--yellow);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:18px;color:var(--dark);font-family:var(--serif);
+}
+.footer-logo-text{font-family:var(--serif);font-size:22px;font-weight:700;color:#fff}
+.footer-desc{font-size:13px;line-height:1.75;color:rgba(255,255,255,0.38);margin-bottom:20px}
+.footer-contacts{list-style:none;display:flex;flex-direction:column;gap:8px}
+.footer-contacts li{display:flex;align-items:flex-start;gap:8px}
+.footer-contacts li .ic{font-size:12px;color:rgba(255,255,255,0.35);margin-top:1px}
+.footer-contacts li a{font-size:12.5px;color:rgba(255,255,255,0.4);text-decoration:none;transition:color 0.2s}
+.footer-contacts li a:hover{color:#fff}
+.footer-col h4{
+  font-size:10px;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--yellow);
+  margin-bottom:20px;
+}
+.footer-col ul{list-style:none}
+.footer-col ul li{margin-bottom:10px}
+.footer-col ul li a{
+  font-size:13px;color:rgba(255,255,255,0.4);
+  text-decoration:none;transition:color 0.2s;
+}
+.footer-col ul li a:hover{color:#fff}
+.footer-social-wrap{margin-top:16px;display:flex;gap:12px}
+.footer-social-btn{
+  width:34px;height:34px;border-radius:50%;
+  border:1px solid rgba(245, 200, 66, 0.35);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--yellow);text-decoration:none;
+  font-size:12px;font-weight:700;transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.footer-social-btn:hover{
+  border-color:var(--yellow);
+  color:var(--dark);
+  background:var(--yellow);
+  transform:translateY(-3px) rotate(360deg);
+  box-shadow:0 0 12px rgba(245, 200, 66, 0.4);
+}
+.footer-bottom{
+  border-top:1px solid rgba(255,255,255,0.07);
+  padding-top:28px;display:flex;align-items:center;
+  justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+.footer-bottom p{font-size:12px;color:rgba(255,255,255,0.25)}
+.footer-bottom-links{display:flex;gap:20px}
+.footer-bottom-links a{font-size:12px;color:rgba(255,255,255,0.25);text-decoration:none;transition:color 0.2s}
+.footer-bottom-links a:hover{color:rgba(255,255,255,0.6)}
+
+/* ─── SCROLL REVEAL ─── */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+.d1{transition-delay:0.1s}.d2{transition-delay:0.2s}.d3{transition-delay:0.3s}
+
+@media(max-width:992px){
+  .nav{padding:0 20px}
+  .nav-links,.nav-actions{display:none!important}
+  .nav-hamburger{display:flex!important}
+  .nav-drawer{display:flex}
+  .page-hero{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:120px 24px 60px}
+  .hero-glass-card{background:rgba(14,20,32,0.75);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.11);padding:36px 20px;border-radius:18px;max-width:90%;margin:0 auto;box-shadow:0 24px 80px rgba(0,0,0,0.55);z-index:2;position:relative;text-align:center}
+  .hero-glass-card p{margin:0 auto}
+  .page-hero-bg{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+  .search-wrap{margin:0 auto}
+  .section,.blog-section,.cta-band{padding-left:24px;padding-right:24px}
+  .featured-post{grid-template-columns:1fr}
+  .featured-img{min-height:200px}
+  .blog-grid{grid-template-columns:1fr}
+  /* Footer */
+  footer {
+    padding: 48px 20px 30px;
+  }
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    text-align: center;
+  }
+  .footer-logo-wrap {
+    justify-content: center;
+  }
+  .footer-contacts li {
+    justify-content: center;
+  }
+  .footer-social-wrap {
+    justify-content: center;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+  .footer-bottom-links {
+    justify-content: center;
+  }
+}
+@media(max-width:576px){
+  .hero-glass-card{padding:36px 20px}
+}
+
+/* ─── SCROLL PROGRESS BAR ─── */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3.5px;
+  background: linear-gradient(90deg, var(--yellow), #f5d142, #e8b800);
+  z-index: 10000;
+  width: 0%;
+  transition: width 0.1s ease-out;
+}
+/* Hero text premium animations & hovers */
+.reveal-mask-line {
+  display: block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.reveal-mask-text {
+  display: inline-block;
+  transform: translateY(105%);
+  animation: revealHeroText 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes revealHeroText {
+  to { transform: translateY(0); }
+}
+
+.text-word {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s ease;
+  cursor: default;
+}
+.text-word:hover {
+  transform: translateY(-3px) scale(1.03);
+  color: var(--yellow);
+  text-shadow: 0 0 10px rgba(245, 200, 66, 0.25);
+}
+
+.glow-hover {
+  font-style: normal;
+  color: var(--yellow);
+  display: inline-block;
+  position: relative;
+  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+.glow-hover::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--yellow);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glow-hover:hover {
+  transform: translateY(-3px) scale(1.04);
+  text-shadow: 0 0 20px rgba(245, 200, 66, 0.7);
+  color: #fff;
+}
+.glow-hover:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.sub-highlight {
+  color: #fff;
+  font-weight: 500;
+  display: inline-block;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: default;
+}
+.sub-highlight:hover {
+  color: var(--yellow);
+  transform: scale(1.03) translateY(-1px);
+  text-shadow: 0 0 10px rgba(245, 200, 66, 0.45);
+}
+</style>
+</head>
+<body>
+<!-- Preloader -->
+<div id="preloader" class="preloader">
+  <div class="preloader-content">
+    <div class="preloader-logo-container">
+      <img src="logo1.webp" alt="StacklyHR Logo" class="preloader-logo">
+      <div class="preloader-spinner"></div>
+    </div>
+  </div>
+</div>
+
+<div class="scroll-progress-bar" id="scrollProgress"></div>
+
+<!-- NAVBAR -->
+<nav class="nav" id="mainNav">
+  <a href="index.html" class="nav-logo">
+     <img src="logo1.webp"  class= "nav-logo-img" alt="Stackly Logo" style="width:auto;height: 44px;">
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="services.html">Services</a>
+    <a href="blog.html" class="active">Blog</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-actions">
+    <a href="login.html" class="btn-login">Login</a>
+    <a href="signup.html" class="btn-signup">Sign Up</a>
+  </div>
+  <button class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+<div class="nav-drawer" id="navDrawer">
+  <a href="index.html">🏠 Home</a>
+  <a href="about.html">🏛️ About</a>
+  <a href="services.html">⚙️ Services</a>
+  <a href="blog.html" class="active">📝 Blog</a>
+  <a href="contact.html">✉️ Contact</a>
+  <div class="drawer-divider"></div>
+  <div class="drawer-btns">
+    <a href="login.html" class="drawer-login">Login</a>
+    <a href="signup.html" class="drawer-signup">Sign Up Free</a>
+  </div>
+</div>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="page-hero-bg">
+    <div class="hero-slides-inner">
+      <div class="hero-slide" style="background-image: linear-gradient(180deg,rgba(14,17,23,0.05) 0%,rgba(14,17,23,0.15) 100%), url('images/hr7.webp');"></div>
+      <div class="hero-slide" style="background-image: linear-gradient(180deg,rgba(14,17,23,0.05) 0%,rgba(14,17,23,0.15) 100%), url('images/hr9.webp');"></div>
+      <div class="hero-slide" style="background-image: linear-gradient(180deg,rgba(14,17,23,0.05) 0%,rgba(14,17,23,0.15) 100%), url('images/hr2 (1).webp');"></div>
+    </div>
+  </div>
+  <div class="hero-glass-card">
+    <div class="hero-tag">StacklyHR Blog</div>
+    <h1>
+      <span class="reveal-mask-line">
+        <span class="reveal-mask-text" style="animation-delay: 0.1s;">
+          <span class="text-word">HR</span> <span class="text-word">Insights</span> &amp;
+        </span>
+      </span>
+      <span class="reveal-mask-line">
+        <span class="reveal-mask-text" style="animation-delay: 0.3s;">
+          <em class="glow-hover">Best Practices</em>
+        </span>
+      </span>
+    </h1>
+    <p style="animation-delay: 0.5s;">
+      Thought leadership, trends, and <span class="sub-highlight">practical guides</span> from people who live and breathe HR every day.
+    </p>
+  <div class="search-wrap">
+    <input class="search-input" type="text" id="searchInput" placeholder="Search articles…" onkeyup="filterPosts(this.value)">
+    <button class="search-btn" onclick="filterPosts(document.getElementById('searchInput').value)">Search</button>
+  </div>
+  </div>
+</section>
+
+<!-- BLOG SECTION -->
+<section class="blog-section">
+  <div class="blog-inner">
+
+    <!-- Category Tabs -->
+    <div class="cat-tabs">
+      <button class="cat-tab all" onclick="filterCat('all', this)">All Posts</button>
+      <button class="cat-tab" onclick="filterCat('talent', this)">Talent</button>
+      <button class="cat-tab" onclick="filterCat('analytics', this)">Analytics</button>
+      <button class="cat-tab" onclick="filterCat('culture', this)">Culture</button>
+      <button class="cat-tab" onclick="filterCat('leadership', this)">Leadership</button>
+      <button class="cat-tab" onclick="filterCat('compliance', this)">Compliance</button>
+    </div>
+
+    <!-- Featured Post -->
+    <div class="featured-post reveal" data-cat="analytics">
+      <div class="featured-img">
+        <svg viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="220" rx="10" fill="#0e1117"/>
+          <rect x="20" y="150" width="30" height="50" rx="3" fill="rgba(245,200,66,.4)"/>
+          <rect x="60" y="120" width="30" height="80" rx="3" fill="rgba(245,200,66,.55)"/>
+          <rect x="100" y="100" width="30" height="100" rx="3" fill="rgba(245,200,66,.65)"/>
+          <rect x="140" y="80" width="30" height="120" rx="3" fill="rgba(245,200,66,.75)"/>
+          <rect x="180" y="60" width="30" height="140" rx="3" fill="rgba(245,200,66,.85)"/>
+          <rect x="220" y="90" width="30" height="110" rx="3" fill="rgba(245,200,66,.7)"/>
+          <rect x="260" y="50" width="30" height="150" rx="3" fill="var(--yellow)"/>
+          <polyline points="35,150 75,120 115,100 155,80 195,60 235,90 275,50" fill="none" stroke="#5ba3ff" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="275" cy="50" r="5" fill="#5ba3ff"/>
+          <text x="170" y="30" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.4)" font-family="sans-serif">WORKFORCE PERFORMANCE INDEX</text>
+        </svg>
+      </div>
+      <div class="featured-content">
+        <span class="post-category">Featured · Analytics</span>
+        <div class="featured-title">How Data-Driven HR Teams Are Reducing Attrition by 40%</div>
+        <p class="post-excerpt">The organizations seeing the biggest retention improvements aren't just tracking turnover — they're predicting it 90 days in advance. Here's how predictive people analytics is changing the game.</p>
+        <div class="post-meta">
+          <span>✍️ Priya Nair</span>
+          <span>📅 June 10, 2026</span>
+          <span>⏱ 8 min read</span>
+        </div>
+        <a href="404.html" class="read-link">Read Article →</a>
+      </div>
+    </div>
+
+    <!-- Blog Grid -->
+    <div class="blog-grid" id="blogGrid">
+
+      <div class="blog-card reveal" data-cat="talent" data-title="5 AI Recruiting Mistakes">
+        <div class="card-img"><img src="images/talent.webp" alt="5 AI Recruiting Mistakes"></div>
+        <div class="card-body">
+          <span class="card-category">Talent Acquisition</span>
+          <div class="card-title">5 AI Recruiting Mistakes Even Great HR Teams Make</div>
+          <p class="card-excerpt">AI is powerful, but it's only as good as the inputs. Discover the five most common pitfalls and how to avoid them.</p>
+          <div class="card-meta">
+            <span>June 5, 2026 · 6 min</span>
+            <a href="404.html" class="card-read-link">Read →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="blog-card reveal d1" data-cat="culture" data-title="Building Psychological Safety">
+        <div class="card-img"><img src="images/hr5.webp" alt="Building Psychological Safety"></div>
+        <div class="card-body">
+          <span class="card-category">Culture</span>
+          <div class="card-title">Building Psychological Safety at Scale: A Practical Playbook</div>
+          <p class="card-excerpt">Google's Project Aristotle proved it. Here's how to build it in your own organization — regardless of size or industry.</p>
+          <div class="card-meta">
+            <span>May 28, 2026 · 7 min</span>
+            <a href="404.html" class="card-read-link">Read →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="blog-card reveal d2" data-cat="leadership" data-title="CHRO vs CPO">
+        <div class="card-img"><img src="images/hr8.webp" alt="CHRO vs CPO"></div>
+        <div class="card-body">
+          <span class="card-category">Leadership</span>
+          <div class="card-title">CHRO vs CPO: Which Role Does Your Organization Actually Need?</div>
+          <p class="card-excerpt">The rise of the Chief People Officer has blurred old boundaries. Here's how to decide what senior HR leadership your company needs.</p>
+          <div class="card-meta">
+            <span>May 20, 2026 · 5 min</span>
+            <a href="404.html" class="card-read-link">Read →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="blog-card reveal" data-cat="compliance" data-title="Global HR Compliance 2026">
+        <div class="card-img"><img src="images/hr2 (1).webp" alt="Global HR Compliance 2026"></div>
+        <div class="card-body">
+          <span class="card-category">Compliance</span>
+          <div class="card-title">Global HR Compliance in 2026: What Every CHRO Must Know</div>
+          <p class="card-excerpt">From AI hiring regulations to cross-border data laws — the compliance landscape has shifted dramatically. Stay ahead.</p>
+          <div class="card-meta">
+            <span>May 14, 2026 · 9 min</span>
+            <a href="404.html" class="card-read-link">Read →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="blog-card reveal d1" data-cat="analytics" data-title="People Analytics Dashboard">
+        <div class="card-img"><img src="images/hr3.webp" alt="People Analytics Dashboard"></div>
+        <div class="card-body">
+          <span class="card-category">Analytics</span>
+          <div class="card-title">The 10 HR Metrics Your Dashboard Is Missing (And Why They Matter)</div>
+          <p class="card-excerpt">Most HR dashboards track the obvious. These 10 leading indicators are what separate reactive HR from predictive HR.</p>
+          <div class="card-meta">
+            <span>May 8, 2026 · 6 min</span>
+            <a href="404.html" class="card-read-link">Read →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="blog-card reveal d2" data-cat="talent" data-title="Employer Branding Guide">
+        <div class="card-img"><img src="images/hr4.webp" alt="Employer Branding Guide"></div>
+        <div class="card-body">
+          <span class="card-category">Talent Acquisition</span>
+          <div class="card-title">The Definitive Employer Branding Guide for 2026</div>
+          <p class="card-excerpt">Candidates research your company culture before they apply. Here's how to make sure what they find makes them want to join.</p>
+          <div class="card-meta">
+            <span>April 29, 2026 · 8 min</span>
+            <a href="404.html" class="card-read-link">Read →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="blog-card reveal" data-cat="culture" data-title="Hybrid Work Model">
+        <div class="card-img"><img src="images/prefomance.webp" alt="Hybrid Work Model"></div>
+        <div class="card-body">
+          <span class="card-category">Culture</span>
+          <div class="card-title">Hybrid Work in 2026: What Actually Works (Data from 800 Companies)</div>
+          <p class="card-excerpt">We analyzed data from 800+ companies on hybrid work policies. The results will challenge what you think you know.</p>
+          <div class="card-meta">
+            <span>April 21, 2026 · 10 min</span>
+            <a href="404.html" class="card-read-link">Read →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="blog-card reveal d1" data-cat="leadership" data-title="Manager Effectiveness">
+        <div class="card-img"><img src="images/leader.webp" alt="Manager Effectiveness"></div>
+        <div class="card-body">
+          <span class="card-category">Leadership</span>
+          <div class="card-title">Manager Effectiveness: The #1 Lever for Retention That HR Overlooks</div>
+          <p class="card-excerpt">Employees don't leave companies. They leave managers. Here's a framework for measuring and improving manager effectiveness.</p>
+          <div class="card-meta">
+            <span>April 15, 2026 · 7 min</span>
+            <a href="404.html" class="card-read-link">Read →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="blog-card reveal d2" data-cat="analytics" data-title="Compensation Benchmarking">
+        <div class="card-img"><img src="images/hbg.webp" alt="Compensation Benchmarking"></div>
+        <div class="card-body">
+          <span class="card-category">Analytics</span>
+          <div class="card-title">Compensation Benchmarking in Real Time: A Step-by-Step Guide</div>
+          <p class="card-excerpt">Static salary surveys are dead. Learn how real-time compensation data is helping HR teams win the talent war.</p>
+          <div class="card-meta">
+            <span>April 8, 2026 · 5 min</span>
+            <a href="404.html" class="card-read-link">Read →</a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /blog-grid -->
+
+    <!-- Newsletter -->
+    <div class="newsletter reveal">
+      <h3>Get HR Insights in Your Inbox</h3>
+      <p>Join 18,000+ HR professionals who read our weekly newsletter. No spam, ever.</p>
+      <div class="newsletter-form">
+        <input class="nl-input" type="email" placeholder="your@email.com" id="nlEmail">
+        <button class="nl-btn" onclick="handleNewsletter()">Subscribe</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band">
+  <h2>Put These Insights Into Action</h2>
+  <p>Try NexusHR free for 14 days and see the difference data-driven HR makes.</p>
+  <div class="cta-btns">
+    <a href="404.html" class="btn-primary">Start Free Trial</a>
+    <a href="404.html" class="btn-outline">Explore Services</a>
+  </div>
+</section>
+
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+   <div class="footer-top">
+    <div>
+      <div class="footer-logo-wrap">
+      <img src="logo1.webp"  class= "nav-logo-img" alt="Stackly Logo" style="width:auto;height: 44px;">
+      </div>
+         <p class="footer-desc">Organizational excellence through strategic human capital management. Partnering with forward-thinking companies to build cultures that perform and endure.</p>
+      <div class="footer-social-wrap">
+        <a href="404.html" class="footer-social-btn">f</a>
+        <a href="404.html" class="footer-social-btn">in</a>
+        <a href="404.html" class="footer-social-btn">𝕏</a>
+        <a href="404.html" class="footer-social-btn">yt</a>
+      </div>
+    </div>
+    <div class="footer-col">
+     <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#">Home</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="blog.html">blog</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="404.html">Balance Planning</a></li>
+        <li><a href="404.html">Feasibility Study</a></li>
+        <li><a href="404.html">Special Funding</a></li>
+        <li><a href="404.html">Business Plan Review</a></li>
+        <li><a href="404.html">Outsider Recommend.</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <p style="font-size:13px;color:rgba(255,255,255,0.38);line-height:1.7">You can connect with us even through our web office platform.</p>
+    
+    <ul class="footer-contacts">
+      <li><span class="ic">📞+91 (800) 100-200</span></li>
+        <li><span class="ic">✉hello@nexushr.com</span></li>
+        <li><span class="ic">📍UB City, Bengaluru 560001</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 StacklyHR. All rights reserved.</p>
+    <div class="footer-bottom-links">
+      <a href="404.html">Privacy Policy</a>
+      <a href="404.html">Terms of Service</a>
+      <a href="404.html">Cookie Policy</a>
+    </div>
+  </div>
+</footer>
+
+<!-- GSAP Core & ScrollTrigger Plugin -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+const nav=document.getElementById('mainNav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>20));
+const btn=document.getElementById('hamburger'),drawer=document.getElementById('navDrawer');
+btn.addEventListener('click',()=>{btn.classList.toggle('open');drawer.classList.toggle('open');document.body.style.overflow=drawer.classList.contains('open')?'hidden':''});
+
+/* Scroll reveal observer */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+/* ─── Scroll Progress Bar ─── */
+window.addEventListener('scroll', function() {
+  var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+  var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  if (height > 0) {
+    var scrolled = (winScroll / height) * 100;
+    document.getElementById('scrollProgress').style.width = scrolled + '%';
+  }
+});
+
+/* ─── GSAP Scroll Animations ─── */
+
+// 1. Hero Entrance & Scroll Zoom Parallax
+window.addEventListener('DOMContentLoaded', function() {
+  var tl = gsap.timeline();
+  tl.to('.hero-glass-card', { opacity: 1, y: 0, scale: 1, duration: 1.4, ease: 'power4.out' })
+    .to('.page-hero-bg', { scale: 1.1, duration: 1.8, ease: 'power3.out' }, '-=1.4');
+});
+
+gsap.to('.page-hero-bg', {
+  scale: 1.0,
+  yPercent: 12,
+  scrollTrigger: {
+    trigger: '.page-hero',
+    start: 'top top',
+    end: 'bottom top',
+    scrub: true
+  }
+});
+
+// 2. Featured Post Entry
+gsap.fromTo('.featured-post',
+  { opacity: 0, y: 45, scale: 0.97 },
+  {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    duration: 1.0,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: '.featured-post',
+      start: 'top 85%'
+    }
+  }
+);
+
+// 3. Blog Cards Stagger
+gsap.fromTo('.blog-card',
+  { opacity: 0, y: 40 },
+  {
+    opacity: 1,
+    y: 0,
+    duration: 0.8,
+    stagger: 0.12,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: '.blog-grid',
+      start: 'top 85%'
+    }
+  }
+);
+
+// 4. Newsletter Box Zoom
+gsap.to('.newsletter', {
+  opacity: 1,
+  scale: 1,
+  duration: 1.0,
+  ease: 'power4.out',
+  scrollTrigger: {
+    trigger: '.newsletter',
+    start: 'top 85%'
+  }
+});
+
+/* Category filter */
+function filterCat(cat, tabEl) {
+  document.querySelectorAll('.cat-tab').forEach(t => { t.classList.remove('all'); t.style.background=''; t.style.color=''; });
+  tabEl.classList.add('all');
+  document.querySelectorAll('.blog-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+  });
+}
+
+/* Search filter */
+function filterPosts(query) {
+  const q = query.toLowerCase();
+  document.querySelectorAll('.blog-card').forEach(card => {
+    const title = (card.dataset.title || '').toLowerCase();
+    const text = card.innerText.toLowerCase();
+    card.style.display = (!q || title.includes(q) || text.includes(q)) ? '' : 'none';
+  });
+}
+
+/* Newsletter */
+function handleNewsletter() {
+  const em = document.getElementById('nlEmail').value.trim();
+  if (!em || !em.includes('@')) { alert('Please enter a valid email address.'); return; }
+  document.querySelector('.nl-btn').textContent = '✓ Subscribed!';
+  document.querySelector('.nl-btn').disabled = true;
+  document.getElementById('nlEmail').value = '';
+}
+
+// Background Image Slideshow (Horizontal Slide)
+(function() {
+  var inner = document.querySelector('.page-hero-bg .hero-slides-inner');
+  if (inner) {
+    var slides = inner.querySelectorAll('.hero-slide');
+    if (slides.length > 1) {
+      var currentIdx = 0;
+      setInterval(function() {
+        currentIdx = (currentIdx + 1) % slides.length;
+        var offset = -currentIdx * (100 / slides.length);
+        inner.style.transform = 'translateX(' + offset + '%)';
+      }, 5000);
+    }
+  }
+})();
+</script>
+<script src="cursor.js"></script>
+</body>
+</html>

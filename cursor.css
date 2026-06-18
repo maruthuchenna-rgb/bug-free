@@ -1,0 +1,363 @@
+/* Unique Premium Custom Cursor Styles */
+@media (pointer: fine) {
+  /* Hide the default cursor globally on desktop/mouse devices */
+  html, body, 
+  a, button, input, select, textarea, [role="button"],
+  .price-card, .team-card, .cat-tab, .role-card,
+  .nav-logo, .btn-login, .btn-signup, .hamburger, .nav-hamburger,
+  .footer-social-btn, .social-link, .btn-primary, .btn-outline,
+  .drawer-login, .drawer-signup {
+    cursor: none !important;
+  }
+
+  .custom-cursor-dot {
+    width: 6px;
+    height: 6px;
+    background-color: #fff;
+    border-radius: 50%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 100000;
+    mix-blend-mode: difference;
+    transition: width 0.2s ease, height 0.2s ease;
+  }
+
+  .custom-cursor-outline {
+    width: 30px;
+    height: 30px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 99999;
+    mix-blend-mode: difference;
+    transition: width 0.25s cubic-bezier(0.25, 1, 0.5, 1), 
+                height 0.25s cubic-bezier(0.25, 1, 0.5, 1), 
+                background-color 0.25s ease, 
+                border-color 0.25s ease;
+  }
+
+  /* Hover state */
+  body.custom-cursor-hover .custom-cursor-dot {
+    width: 0px;
+    height: 0px;
+  }
+
+  body.custom-cursor-hover .custom-cursor-outline {
+    width: 56px;
+    height: 56px;
+    background-color: #fff;
+    border-color: #fff;
+  }
+
+  /* Active/Click state */
+  body.custom-cursor-active .custom-cursor-outline {
+    width: 20px;
+    height: 20px;
+    background-color: transparent;
+    border-color: #fff;
+  }
+  
+  body.custom-cursor-active .custom-cursor-dot {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* Global Stackly Logo Theme Color styling */
+.nav-logo-img {
+  filter: brightness(0) saturate(100%) invert(80%) sepia(28%) saturate(1478%) hue-rotate(345deg) brightness(101%) contrast(94%);
+  transition: filter 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+.nav-logo-img:hover {
+  filter: brightness(0) saturate(100%) invert(85%) sepia(18%) saturate(3000%) hue-rotate(350deg) brightness(105%) contrast(100%);
+  transform: scale(1.02);
+}
+
+/* ─── ADVANCED GLOBAL SCROLL REVEAL ─── */
+.reveal {
+  opacity: 0;
+  transition: opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 1.3s cubic-bezier(0.16, 1, 0.3, 1), 
+              filter 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform, filter;
+}
+
+/* Modifier base transformations */
+.reveal, .reveal-up {
+  transform: translateY(45px);
+}
+.reveal-down {
+  transform: translateY(-45px);
+}
+.reveal-left {
+  transform: translateX(-55px);
+}
+.reveal-right {
+  transform: translateX(55px);
+}
+.reveal-scale {
+  transform: scale(0.93);
+}
+.reveal-blur {
+  filter: blur(10px);
+}
+.reveal-skew {
+  transform: translateY(50px) skewY(2.5deg);
+}
+
+/* Combined presets */
+.reveal-scale.reveal-up {
+  transform: translateY(45px) scale(0.93);
+}
+.reveal-scale.reveal-blur {
+  transform: scale(0.93);
+  filter: blur(10px);
+}
+.reveal-left.reveal-blur {
+  transform: translateX(-55px);
+  filter: blur(10px);
+}
+.reveal-right.reveal-blur {
+  transform: translateX(55px);
+  filter: blur(10px);
+}
+.reveal-skew.reveal-up {
+  transform: translateY(50px) skewY(2.5deg);
+}
+
+/* Active transition states */
+.reveal.in {
+  opacity: 1;
+  transform: translate(0) scale(1) skew(0) !important;
+  filter: blur(0) !important;
+}
+
+/* ─── GLOBAL TEXT HOVER & TRANSITIONS ─── */
+h1, h2, h3, 
+.section-title, 
+.split-text h2, 
+.svc-title, 
+.team-name,
+.val-name,
+.post-title,
+.form-card h2 {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+              color 0.4s ease, 
+              text-shadow 0.4s ease;
+}
+
+h1:hover, h2:hover, h3:hover, 
+.section-title:hover, 
+.split-text h2:hover, 
+.svc-title:hover, 
+.team-name:hover,
+.val-name:hover,
+.post-title:hover,
+.form-card h2:hover {
+  color: #f5c842 !important; /* Gold theme color */
+  transform: translateY(-2px) scale(1.01);
+  text-shadow: 0 0 15px rgba(245, 200, 66, 0.5);
+}
+
+h1 em, h2 em, h3 em {
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+              color 0.4s ease, 
+              text-shadow 0.4s ease;
+  color: #f5c842;
+}
+h1 em:hover, h2 em:hover, h3 em:hover {
+  transform: scale(1.04) translateY(-1px);
+  text-shadow: 0 0 20px rgba(245, 200, 66, 0.75);
+  color: #fff !important;
+}
+
+/* Subtitle and Paragraph Highlights */
+.sub-highlight {
+  color: #fff;
+  font-weight: 500;
+  display: inline-block;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: default;
+}
+.sub-highlight:hover {
+  color: #f5c842;
+  transform: scale(1.03) translateY(-1px);
+  text-shadow: 0 0 10px rgba(245, 200, 66, 0.45);
+}
+
+.text-word {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s ease;
+  cursor: default;
+}
+.text-word:hover {
+  transform: translateY(-3px) scale(1.03);
+  color: #f5c842;
+  text-shadow: 0 0 10px rgba(245, 200, 66, 0.25);
+}
+
+.glow-hover {
+  font-style: normal;
+  color: #f5c842;
+  display: inline-block;
+  position: relative;
+  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+.glow-hover::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #f5c842;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glow-hover:hover {
+  transform: translateY(-3px) scale(1.04);
+  text-shadow: 0 0 20px rgba(245, 200, 66, 0.7);
+  color: #fff;
+}
+.glow-hover:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ─── GLOBAL MOBILE HAMBURGER ALIGNMENT & TAP TARGET FIX ─── */
+.nav-hamburger, .hamburger {
+  display: none !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 5px !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  outline: none !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 8px !important;
+  transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  margin: 0 46px 0 0 !important;
+  align-self: center !important;
+  position: relative !important;
+  z-index: 1000 !important;
+}
+
+@media(max-width:992px){
+  .nav-hamburger, .hamburger {
+    display: flex !important;
+  }
+  .nav-mobile, .nav-drawer {
+    left: auto !important;
+    right: 0 !important;
+    width: 290px !important;
+    max-width: 80% !important;
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.55) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.07) !important;
+  }
+  .drawer-btns a, .mob-btns a {
+    width: 170px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
+
+.nav-hamburger:hover, .hamburger:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.nav-hamburger span, .hamburger span {
+  display: block !important;
+  width: 22px !important;
+  height: 2px !important;
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  border-radius: 2px !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.nav-hamburger.open span:nth-child(1), .hamburger.open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg) !important;
+}
+.nav-hamburger.open span:nth-child(2), .hamburger.open span:nth-child(2) {
+  opacity: 0 !important;
+}
+.nav-hamburger.open span:nth-child(3), .hamburger.open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg) !important;
+}
+
+/* ─── PREMIUM PRELOADER SCREEN ─── */
+.preloader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle at center, #121622 0%, #0e1117 100%);
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.8s;
+}
+.preloader.fade-out {
+  opacity: 0;
+  visibility: hidden;
+}
+.preloader-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+.preloader-logo-container {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.preloader-logo {
+  position: absolute;
+  height: 48px;
+  width: auto;
+  z-index: 2;
+  animation: preloaderPulse 2.2s infinite ease-in-out;
+  filter: brightness(0) saturate(100%) invert(80%) sepia(28%) saturate(1478%) hue-rotate(345deg) brightness(101%) contrast(94%);
+}
+.preloader-spinner {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border: 2px solid rgba(245, 200, 66, 0.04);
+  border-top: 2px solid var(--yellow);
+  border-radius: 50%;
+  z-index: 1;
+  animation: preloaderSpin 1.1s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite;
+  box-shadow: 0 -3px 8px rgba(245, 200, 66, 0.15);
+}
+
+@keyframes preloaderSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes preloaderPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.05); opacity: 1; filter: brightness(1.1) drop-shadow(0 0 12px rgba(245, 200, 66, 0.5)); }
+}
+

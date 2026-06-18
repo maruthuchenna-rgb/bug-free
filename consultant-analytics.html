@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hours Analytics – NexusHR</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cursor.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0d1b3e;
+    --navy-dark: #08112a;
+    --navy-mid: #152347;
+    --blue: #1a3a7c;
+    --accent: #2b7fff;
+    --accent-light: #5ba3ff;
+    --gold: #c9a84c;
+    --off-white: #f5f7fc;
+    --border: #e2e8f4;
+    --text: #1a2240;
+    --text-muted: #7a8aaa;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+  }
+  body { font-family: var(--font-sans); background: var(--off-white); color: var(--text); display: flex; min-height: 100vh; }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    background: var(--navy-dark);
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0;
+    overflow-y: auto; z-index: 50;
+  }
+  .sidebar-brand {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-brand a {
+    font-family: var(--font-serif);
+    font-size: 22px; font-weight: 700;
+    color: #fff; text-decoration: none;
+  }
+  .sidebar-brand a span { color: var(--accent-light); }
+  .sidebar-brand p { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; letter-spacing: 0.5px; }
+  .sidebar-section-label {
+    padding: 24px 24px 10px;
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: rgba(255,255,255,0.3);
+  }
+  .sidebar-nav { list-style: none; padding: 0 12px; }
+  .sidebar-nav li { margin-bottom: 2px; }
+  .sidebar-nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border-radius: 8px;
+    text-decoration: none; font-size: 14px; font-weight: 500;
+    color: rgba(255,255,255,0.6);
+    transition: all 0.2s;
+  }
+  .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .sidebar-nav a.active { background: var(--accent); color: #fff; }
+  .sidebar-nav a .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .sidebar-user {
+    margin-top: auto; padding: 20px 24px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .user-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent); display: flex; align-items: center;
+    justify-content: center; font-size: 14px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+  .user-info p { font-size: 13px; font-weight: 600; color: #fff; }
+  .user-info span { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .logout-btn {
+    margin-left: auto; background: none; border: none;
+    cursor: pointer; color: rgba(255,255,255,0.4);
+    font-size: 16px; padding: 4px;
+    transition: color 0.2s;
+  }
+  .logout-btn:hover { color: #fff; }
+
+  /* ─── MAIN CONTENT ─── */
+  .main-content {
+    margin-left: 260px; flex: 1;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 0 40px; height: 72px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 40;
+  }
+  .topbar-left h1 {
+    font-family: var(--font-serif);
+    font-size: 22px; font-weight: 700; color: var(--navy-dark);
+  }
+  .topbar-left p { font-size: 13px; color: var(--text-muted); }
+  .topbar-actions { display: flex; align-items: center; gap: 16px; }
+  .notif-btn {
+    width: 40px; height: 40px; border-radius: 8px;
+    background: var(--off-white); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px; position: relative;
+  }
+  .notif-dot {
+    position: absolute; top: 8px; right: 8px;
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    border: 2px solid #fff;
+  }
+
+  /* ─── PAGE BODY ─── */
+  .page-body { padding: 36px 40px; flex: 1; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: #fff; border-radius: 10px;
+    border: 1px solid var(--border); padding: 28px; margin-bottom: 24px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--navy-dark); }
+  .card-title-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ─── CHART (SVG) ─── */
+  .chart-wrap { width: 100%; max-height: 250px; }
+
+  /* ─── METRIC GRID ─── */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 24px; }
+  .metric-card {
+    background: #fff; border-radius: 10px;
+    border: 1px solid var(--border); padding: 20px;
+  }
+  .metric-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+  .metric-value { font-family: var(--font-serif); font-size: 28px; font-weight: 700; color: var(--navy-dark); line-height: 1; margin-bottom: 6px; }
+  .metric-desc { font-size: 11px; color: var(--text-muted); }
+
+  /* ─── TABLE ─── */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    text-align: left; font-size: 10px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text-muted); padding: 0 12px 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 13px; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-month { font-weight: 600; color: var(--navy-dark); }
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-success { background: #f0fff4; color: #2d8a4e; }
+  .badge-danger { background: #fff5f5; color: #c53030; }
+
+  /* ─── RESPONSIVE ─── */
+  .mobile-toggle { display: none; }
+  .sidebar-overlay { display: none; }
+
+  @media (max-width: 992px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      width: 260px;
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main-content {
+      margin-left: 0;
+      width: 100%;
+    }
+    .topbar {
+      padding: 0 20px;
+    }
+    .page-body {
+      padding: 24px 20px;
+    }
+    .mobile-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 17, 42, 0.5);
+      z-index: 45;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.3s ease;
+      display: none;
+    }
+    .sidebar-overlay.active {
+      display: block;
+    }
+
+    /* Grids */
+    .metrics-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .two-col, .three-col {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .actions-grid {
+      grid-template-columns: 1fr;
+    }
+    /* Make table scrollable on small devices */
+    .card {
+      overflow-x: auto;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+    .topbar-left h1 {
+      font-size: 18px;
+    }
+    .topbar-search {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="dashboard-consultant.html"> <img src="logo1.webp" class="nav-logo-img" alt="Stackly Logo" style="width:auto;height: 30px;"></a>
+    <p>HR Consultant Portal</p>
+  </div>
+
+  <span class="sidebar-section-label">Navigation</span>
+  <ul class="sidebar-nav">
+    <li><a href="dashboard-consultant.html"><span class="nav-icon">📊</span> Overview</a></li>
+    <li><a href="consultant-projects.html"><span class="nav-icon">💼</span> My Projects</a></li>
+    <li><a href="consultant-activity.html"><span class="nav-icon">🔔</span> Client Activity</a></li>
+    <li><a href="consultant-actions.html"><span class="nav-icon">⚡</span> Quick Actions</a></li>
+    <li><a href="consultant-analytics.html" class="active"><span class="nav-icon">📈</span> Hours Analytics</a></li>
+  </ul>
+
+  <span class="sidebar-section-label">Session</span>
+  <ul class="sidebar-nav">
+    <li><a href="index.html"><span class="nav-icon">🚪</span> Logout</a></li>
+  </ul>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">AK</div>
+    <div class="user-info">
+      <p>Aisha Kapoor</p>
+      <span>Senior Consultant</span>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='index.html'" title="Sign out">↩</button>
+  </div>
+</aside>
+
+<!-- ─── MAIN ─── -->
+<div class="main-content">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <button class="mobile-toggle" id="menuToggle">☰</button>
+      <div class="topbar-left">
+        <h1>Hours Analytics</h1>
+        <p>Analyze billable hour targets, performance, and revenue impact</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="user-avatar" style="width:40px;height:40px;font-size:13px;cursor:pointer;">AK</div>
+    </div>
+  </div>
+
+  <!-- Page body -->
+  <div class="page-body">
+
+    <!-- Metrics row -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Accrued YTD Hours</div>
+        <div class="metric-value">684 hrs</div>
+        <div class="metric-desc">Target: 800 hours by end of Q2</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Utilization Rate</div>
+        <div class="metric-value">88.5%</div>
+        <div class="metric-desc">Average for the current billing cycle</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Accrued Revenue YTD</div>
+        <div class="metric-value">$102,600</div>
+        <div class="metric-desc">Based on $150/hr consultant rate</div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Billable Hours — Last 6 Months</div>
+          <div class="card-title-sub">Target line at 160 hours per month</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg viewBox="0 0 580 160" xmlns="http://www.w3.org/2000/svg" style="width:100%; height: 100%;">
+          <defs>
+            <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2b7fff" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#1a3a7c" stop-opacity="0.7"/>
+            </linearGradient>
+          </defs>
+          <!-- Target line -->
+          <line x1="40" y1="30" x2="560" y2="30" stroke="#e2e8f4" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="36" y="34" text-anchor="end" font-size="10" fill="#aab0c0" font-family="sans-serif">160</text>
+          <!-- Bars -->
+          <rect x="60" y="50" width="60" height="90" rx="4" fill="url(#barGrad)" opacity="0.85"/>
+          <rect x="155" y="40" width="60" height="100" rx="4" fill="url(#barGrad)"/>
+          <rect x="250" y="35" width="60" height="105" rx="4" fill="url(#barGrad)"/>
+          <rect x="345" y="45" width="60" height="95" rx="4" fill="url(#barGrad)"/>
+          <rect x="440" y="25" width="60" height="115" rx="4" fill="#2b7fff" opacity="0.4"/>
+          <!-- Labels -->
+          <text x="90" y="155" text-anchor="middle" font-size="11" fill="#aab0c0" font-family="sans-serif">Jan</text>
+          <text x="185" y="155" text-anchor="middle" font-size="11" fill="#aab0c0" font-family="sans-serif">Feb</text>
+          <text x="280" y="155" text-anchor="middle" font-size="11" fill="#aab0c0" font-family="sans-serif">Mar</text>
+          <text x="375" y="155" text-anchor="middle" font-size="11" fill="#aab0c0" font-family="sans-serif">Apr</text>
+          <text x="470" y="155" text-anchor="middle" font-size="11" fill="#2b7fff" font-family="sans-serif" font-weight="600">May</text>
+          <!-- Values -->
+          <text x="90" y="45" text-anchor="middle" font-size="11" fill="#5a6a8a" font-family="sans-serif" font-weight="600">128</text>
+          <text x="185" y="35" text-anchor="middle" font-size="11" fill="#5a6a8a" font-family="sans-serif" font-weight="600">138</text>
+          <text x="280" y="30" text-anchor="middle" font-size="11" fill="#5a6a8a" font-family="sans-serif" font-weight="600">143</text>
+          <text x="375" y="40" text-anchor="middle" font-size="11" fill="#5a6a8a" font-family="sans-serif" font-weight="600">133</text>
+          <text x="470" y="20" text-anchor="middle" font-size="11" fill="#2b7fff" font-family="sans-serif" font-weight="700">142</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Monthly breakdown table -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Timesheet Monthly Breakdown</div>
+          <div class="card-title-sub">Detailed hours, targets, and variance logs</div>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th>Logged Hours</th>
+            <th>Target Hours</th>
+            <th>Variance</th>
+            <th>Billed Revenue</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="data-month">May 2026</span></td>
+            <td>142 hrs</td>
+            <td>160 hrs</td>
+            <td><span style="color:#c53030; font-weight:600;">-18 hrs</span></td>
+            <td>$21,300</td>
+            <td><span class="badge badge-success">Approved</span></td>
+          </tr>
+          <tr>
+            <td><span class="data-month">April 2026</span></td>
+            <td>133 hrs</td>
+            <td>160 hrs</td>
+            <td><span style="color:#c53030; font-weight:600;">-27 hrs</span></td>
+            <td>$19,950</td>
+            <td><span class="badge badge-success">Approved</span></td>
+          </tr>
+          <tr>
+            <td><span class="data-month">March 2026</span></td>
+            <td>143 hrs</td>
+            <td>160 hrs</td>
+            <td><span style="color:#c53030; font-weight:600;">-17 hrs</span></td>
+            <td>$21,450</td>
+            <td><span class="badge badge-success">Approved</span></td>
+          </tr>
+          <tr>
+            <td><span class="data-month">February 2026</span></td>
+            <td>138 hrs</td>
+            <td>160 hrs</td>
+            <td><span style="color:#c53030; font-weight:600;">-22 hrs</span></td>
+            <td>$20,700</td>
+            <td><span class="badge badge-success">Approved</span></td>
+          </tr>
+          <tr>
+            <td><span class="data-month">January 2026</span></td>
+            <td>128 hrs</td>
+            <td>160 hrs</td>
+            <td><span style="color:#c53030; font-weight:600;">-32 hrs</span></td>
+            <td>$19,200</td>
+            <td><span class="badge badge-success">Approved</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+
+  if (menuToggle && sidebar && overlay) {
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    });
+  }
+</script>
+
+<script src="cursor.js"></script>
+</body>
+</html>

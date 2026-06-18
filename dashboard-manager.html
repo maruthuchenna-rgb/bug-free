@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Manager Dashboard – NexusHR</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cursor.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0d1b3e;
+    --navy-dark: #08112a;
+    --blue: #1a3a7c;
+    --accent: #2b7fff;
+    --accent-light: #5ba3ff;
+    --gold: #c9a84c;
+    --off-white: #f5f7fc;
+    --border: #e2e8f4;
+    --text: #1a2240;
+    --text-muted: #7a8aaa;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+  }
+  body { font-family: var(--font-sans); background: var(--off-white); color: var(--text); display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    background: #0a1526;
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0;
+    overflow-y: auto; z-index: 50;
+  }
+  .sidebar-brand { padding: 28px 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-brand a { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: #fff; text-decoration: none; }
+  .sidebar-brand a span { color: var(--gold); }
+  .sidebar-brand p { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; letter-spacing: 0.5px; }
+  .sidebar-section-label { padding: 24px 24px 10px; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+  .sidebar-nav { list-style: none; padding: 0 12px; }
+  .sidebar-nav li { margin-bottom: 2px; }
+  .sidebar-nav a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.6); transition: all 0.2s; }
+  .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .sidebar-nav a.active { background: var(--gold); color: #0a1526; }
+  .sidebar-nav a .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .sidebar-user { margin-top: auto; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #0a1526; flex-shrink: 0; }
+  .user-info p { font-size: 13px; font-weight: 600; color: #fff; }
+  .user-info span { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .logout-btn { margin-left: auto; background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.4); font-size: 16px; padding: 4px; transition: color 0.2s; }
+  .logout-btn:hover { color: #fff; }
+
+  .main-content { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 0 40px; height: 72px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+  .topbar-left h1 { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--navy-dark); }
+  .topbar-left p { font-size: 13px; color: var(--text-muted); }
+  .topbar-actions { display: flex; align-items: center; gap: 16px; }
+  .notif-btn { width: 40px; height: 40px; border-radius: 8px; background: var(--off-white); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; position: relative; }
+  .notif-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #e53e3e; border: 2px solid #fff; }
+  .ua-gold { width: 40px; height: 40px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #0a1526; cursor: pointer; }
+
+  .page-body { padding: 36px 40px; flex: 1; }
+
+  .greeting-banner { background: linear-gradient(135deg, #0a1526 0%, #1a3a7c 100%); border-radius: 12px; padding: 36px 40px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; position: relative; overflow: hidden; }
+  .greeting-banner::before { content: ''; position: absolute; right: -40px; top: -40px; width: 200px; height: 200px; border-radius: 50%; background: rgba(201,168,76,0.1); }
+  .greeting-text h2 { font-family: var(--font-serif); font-size: 26px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .greeting-text p { font-size: 14px; color: rgba(255,255,255,0.65); }
+  .greeting-cta { background: var(--gold); color: #0a1526; border: none; padding: 12px 24px; border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; z-index: 1; position: relative; transition: opacity 0.2s; }
+  .greeting-cta:hover { opacity: 0.9; }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
+  .metric-card { background: #fff; border-radius: 10px; border: 1px solid var(--border); padding: 24px; }
+  .metric-label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+  .metric-value { font-family: var(--font-serif); font-size: 36px; font-weight: 700; color: var(--navy-dark); line-height: 1; margin-bottom: 8px; }
+  .metric-change { font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 20px; }
+  .metric-change.up { background: #f0fff4; color: #2d8a4e; }
+  .metric-change.down { background: #fff5f5; color: #c53030; }
+  .metric-bar { margin-top: 14px; height: 4px; background: #e8ecf5; border-radius: 2px; }
+  .metric-bar-fill { height: 100%; border-radius: 2px; }
+
+  .three-col { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+
+  .card { background: #fff; border-radius: 10px; border: 1px solid var(--border); padding: 28px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--navy-dark); }
+  .card-title-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .card-action { font-size: 12px; color: var(--accent); text-decoration: none; font-weight: 600; }
+
+  /* Headcount table */
+  .dept-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .dept-row:last-child { border-bottom: none; }
+  .dept-name { font-size: 13px; font-weight: 600; color: var(--navy-dark); min-width: 140px; }
+  .dept-bar-wrap { flex: 1; }
+  .dept-bar { height: 8px; background: #e8ecf5; border-radius: 4px; }
+  .dept-bar-fill { height: 100%; border-radius: 4px; background: var(--accent); }
+  .dept-count { font-size: 13px; font-weight: 600; color: var(--text-muted); min-width: 40px; text-align: right; }
+
+  /* Vacancy pipeline */
+  .pipeline-stage { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .pipeline-stage:last-child { border-bottom: none; }
+  .pipeline-label { font-size: 13px; color: var(--navy-dark); flex: 1; }
+  .pipeline-count-badge { font-size: 13px; font-weight: 700; color: var(--accent); min-width: 30px; text-align: right; }
+  .pipeline-bar-wrap { width: 120px; }
+  .pipeline-bar { height: 6px; background: #e8ecf5; border-radius: 3px; }
+  .pipeline-bar-fill { height: 100%; border-radius: 3px; background: var(--accent); }
+
+  /* Upcoming tasks */
+  .task-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .task-item:last-child { border-bottom: none; }
+  .task-priority { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .priority-high { background: #e53e3e; }
+  .priority-med { background: var(--gold); }
+  .priority-low { background: #38a169; }
+  .task-title { font-size: 13px; font-weight: 600; color: var(--navy-dark); }
+  .task-due { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  /* Donut chart */
+  .donut-wrap { display: flex; align-items: center; gap: 24px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .legend-label { font-size: 12px; color: var(--text-muted); }
+  .legend-value { font-size: 12px; font-weight: 600; color: var(--navy-dark); margin-left: auto; }
+
+  /* ─── RESPONSIVE ─── */
+  .mobile-toggle { display: none; }
+  .sidebar-overlay { display: none; }
+
+  @media (max-width: 992px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      width: 260px;
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main-content {
+      margin-left: 0;
+      width: 100%;
+    }
+    .topbar {
+      padding: 0 20px;
+    }
+    .page-body {
+      padding: 24px 20px;
+    }
+    .mobile-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 17, 42, 0.5);
+      z-index: 45;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.3s ease;
+      display: none;
+    }
+    .sidebar-overlay.active {
+      display: block;
+    }
+
+    /* Grids */
+    .metrics-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .two-col, .three-col {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .actions-grid {
+      grid-template-columns: 1fr;
+    }
+    /* Make table scrollable on small devices */
+    .card {
+      overflow-x: auto;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+    .topbar-left h1 {
+      font-size: 18px;
+    }
+    .topbar-search {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="dashboard-manager.html"> <img src="logo1.webp"  class= "nav-logo-img" alt="Stackly Logo" style="width:auto;height: 30px;"></a>
+    <p>HR Manager Portal</p>
+  </div>
+  <span class="sidebar-section-label">Navigation</span>
+  <ul class="sidebar-nav">
+    <li><a href="dashboard-manager.html" class="active"><span class="nav-icon">📊</span> Overview</a></li>
+    <li><a href="manager-headcount.html"><span class="nav-icon">👥</span> Headcount</a></li>
+    <li><a href="manager-recruitment.html"><span class="nav-icon">📢</span> Recruitment</a></li>
+    <li><a href="manager-demographics.html"><span class="nav-icon">🥧</span> Demographics</a></li>
+    <li><a href="manager-tasks.html"><span class="nav-icon">✅</span> Upcoming Tasks</a></li>
+  </ul>
+
+  <span class="sidebar-section-label">Session</span>
+  <ul class="sidebar-nav">
+    <li><a href="index.html"><span class="nav-icon">🚪</span> Logout</a></li>
+  </ul>
+  <div class="sidebar-user">
+    <div class="user-avatar">RV</div>
+    <div class="user-info">
+      <p>Rajan Venkat</p>
+      <span>HR Manager</span>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='index.html'" title="Sign out">↩</button>
+  </div>
+</aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="mobile-toggle" id="menuToggle">☰</button>
+        <div class="topbar-left">
+          <h1>HR Manager Dashboard</h1>
+          <p>Tuesday, 16 June 2026 · Workforce Overview</p>
+        </div>
+      </div>
+    <div class="topbar-actions">
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+      <div class="ua-gold">RV</div>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- Greeting -->
+    <div class="greeting-banner" id="overview">
+      <div class="greeting-text">
+        <h2>Good morning, Rajan 🏢</h2>
+        <p>You have 4 open requisitions, 2 policy reviews pending, and your monthly headcount report is due Friday.</p>
+      </div>
+      <a href="404.html" class="greeting-cta">Generate Report</a>
+    </div> 
+
+    <!-- KPI Metrics -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Total Headcount</div>
+        <div class="metric-value">847</div>
+        <span class="metric-change up">↑ 12 this quarter</span>
+        <div class="metric-bar"><div class="metric-bar-fill" style="width:84%;background:#2b7fff"></div></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Attrition Rate</div>
+        <div class="metric-value">8.2%</div>
+        <span class="metric-change down">↓ industry avg: 12%</span>
+        <div class="metric-bar"><div class="metric-bar-fill" style="width:32%;background:#38a169"></div></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Open Positions</div>
+        <div class="metric-value">34</div>
+        <span class="metric-change up">↑ 6 new this month</span>
+        <div class="metric-bar"><div class="metric-bar-fill" style="width:55%;background:#c9a84c"></div></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Engagement Score</div>
+        <div class="metric-value">74</div>
+        <span class="metric-change up">↑ 3pts vs last survey</span>
+        <div class="metric-bar"><div class="metric-bar-fill" style="width:74%;background:#2b7fff"></div></div>
+      </div>
+    </div>
+
+    <!-- Three col: headcount, pipeline, donut -->
+    <div class="three-col">
+      <!-- Headcount by dept -->
+      <div class="card" id="headcount">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Headcount by Department</div>
+            <div class="card-title-sub">Total: 847 employees</div>
+          </div>
+          <a href="#" class="card-action">Details</a>
+        </div>
+        <div class="dept-row">
+          <span class="dept-name">Engineering</span>
+          <div class="dept-bar-wrap"><div class="dept-bar"><div class="dept-bar-fill" style="width:85%"></div></div></div>
+          <span class="dept-count">212</span>
+        </div>
+        <div class="dept-row">
+          <span class="dept-name">Sales & Marketing</span>
+          <div class="dept-bar-wrap"><div class="dept-bar"><div class="dept-bar-fill" style="width:60%"></div></div></div>
+          <span class="dept-count">156</span>
+        </div>
+        <div class="dept-row">
+          <span class="dept-name">Operations</span>
+          <div class="dept-bar-wrap"><div class="dept-bar"><div class="dept-bar-fill" style="width:55%"></div></div></div>
+          <span class="dept-count">141</span>
+        </div>
+        <div class="dept-row">
+          <span class="dept-name">Finance</span>
+          <div class="dept-bar-wrap"><div class="dept-bar"><div class="dept-bar-fill" style="width:38%"></div></div></div>
+          <span class="dept-count">98</span>
+        </div>
+        <div class="dept-row">
+          <span class="dept-name">HR & Admin</span>
+          <div class="dept-bar-wrap"><div class="dept-bar"><div class="dept-bar-fill" style="width:28%"></div></div></div>
+          <span class="dept-count">72</span>
+        </div>
+        <div class="dept-row">
+          <span class="dept-name">Product & Design</span>
+          <div class="dept-bar-wrap"><div class="dept-bar"><div class="dept-bar-fill" style="width:22%"></div></div></div>
+          <span class="dept-count">58</span>
+        </div>
+        <div class="dept-row">
+          <span class="dept-name">Legal & Compliance</span>
+          <div class="dept-bar-wrap"><div class="dept-bar"><div class="dept-bar-fill" style="width:15%"></div></div></div>
+          <span class="dept-count">40</span>
+        </div>
+      </div>
+
+      <!-- Recruitment pipeline -->
+      <div class="card" id="recruitment">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Recruitment Pipeline</div>
+            <div class="card-title-sub">34 active requisitions</div>
+          </div>
+        </div>
+        <div class="pipeline-stage">
+          <div class="pipeline-label">📢 Sourcing</div>
+          <div class="pipeline-bar-wrap"><div class="pipeline-bar"><div class="pipeline-bar-fill" style="width:100%"></div></div></div>
+          <div class="pipeline-count-badge">142</div>
+        </div>
+        <div class="pipeline-stage">
+          <div class="pipeline-label">📋 Applied</div>
+          <div class="pipeline-bar-wrap"><div class="pipeline-bar"><div class="pipeline-bar-fill" style="width:80%"></div></div></div>
+          <div class="pipeline-count-badge">96</div>
+        </div>
+        <div class="pipeline-stage">
+          <div class="pipeline-label">📞 Phone Screen</div>
+          <div class="pipeline-bar-wrap"><div class="pipeline-bar"><div class="pipeline-bar-fill" style="width:55%"></div></div></div>
+          <div class="pipeline-count-badge">58</div>
+        </div>
+        <div class="pipeline-stage">
+          <div class="pipeline-label">🤝 Interview</div>
+          <div class="pipeline-bar-wrap"><div class="pipeline-bar"><div class="pipeline-bar-fill" style="width:35%"></div></div></div>
+          <div class="pipeline-count-badge">34</div>
+        </div>
+        <div class="pipeline-stage">
+          <div class="pipeline-label">✅ Offer Stage</div>
+          <div class="pipeline-bar-wrap"><div class="pipeline-bar"><div class="pipeline-bar-fill" style="width:18%"></div></div></div>
+          <div class="pipeline-count-badge">12</div>
+        </div>
+        <div class="pipeline-stage">
+          <div class="pipeline-label">🎉 Hired</div>
+          <div class="pipeline-bar-wrap"><div class="pipeline-bar"><div class="pipeline-bar-fill" style="width:10%;background:#38a169"></div></div></div>
+          <div class="pipeline-count-badge" style="color:#38a169">7</div>
+        </div>
+      </div>
+
+      <!-- Gender donut + tenure -->
+      <div class="card" id="demographics">
+        <div class="card-header">
+          <div class="card-title">Workforce Composition</div>
+        </div>
+        <div style="margin-bottom:24px;">
+          <div style="font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;">Gender Split</div>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" style="width:80px;height:80px;flex-shrink:0;">
+              <circle cx="40" cy="40" r="30" fill="none" stroke="#e8ecf5" stroke-width="14"/>
+              <circle cx="40" cy="40" r="30" fill="none" stroke="#2b7fff" stroke-width="14" stroke-dasharray="113 75" stroke-dashoffset="-23" transform="rotate(-90 40 40)"/>
+              <circle cx="40" cy="40" r="30" fill="none" stroke="#c9a84c" stroke-width="14" stroke-dasharray="68 120" stroke-dashoffset="-136" transform="rotate(-90 40 40)"/>
+              <text x="40" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#1a2240" font-family="sans-serif">60%</text>
+            </svg>
+            <div class="donut-legend" style="flex:1;">
+              <div class="legend-item"><div class="legend-dot" style="background:#2b7fff"></div><span class="legend-label">Male</span><span class="legend-value" style="margin-left:auto;padding-left:12px;">60%</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:#c9a84c"></div><span class="legend-label">Female</span><span class="legend-value" style="margin-left:auto;padding-left:12px;">36%</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:#e8ecf5"></div><span class="legend-label">Other</span><span class="legend-value" style="margin-left:auto;padding-left:12px;">4%</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;">Avg Tenure</div>
+          <div style="font-family:var(--font-serif);font-size:36px;font-weight:700;color:var(--navy-dark);line-height:1;">4.3 <span style="font-size:18px;color:var(--text-muted)">yrs</span></div>
+          <div style="margin-top:8px;font-size:12px;color:#38a169;font-weight:600;">↑ 0.4 yrs vs last year</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming tasks + pending actions -->
+    <div class="two-col">
+      <div class="card" id="tasks">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Upcoming Tasks & Deadlines</div>
+            <div class="card-title-sub">Priority actions this week</div>
+          </div>
+          <a href="#" class="card-action">View All</a>
+        </div>
+        <div class="task-item">
+          <div class="task-priority priority-high"></div>
+          <div>
+            <div class="task-title">Monthly headcount variance report</div>
+            <div class="task-due">Due Friday, 20 Jun · Finance review</div>
+          </div>
+        </div>
+        <div class="task-item">
+          <div class="task-priority priority-high"></div>
+          <div>
+            <div class="task-title">Engineering Director offer letter approval</div>
+            <div class="task-due">Due today · Candidate waiting</div>
+          </div>
+        </div>
+        <div class="task-item">
+          <div class="task-priority priority-med"></div>
+          <div>
+            <div class="task-title">Q2 performance calibration session prep</div>
+            <div class="task-due">Due Wednesday, 18 Jun · 12 managers attending</div>
+          </div>
+        </div>
+        <div class="task-item">
+          <div class="task-priority priority-med"></div>
+          <div>
+            <div class="task-title">Update leave policy — new POSH amendments</div>
+            <div class="task-due">Due Fri 27 Jun · Legal sign-off pending</div>
+          </div>
+        </div>
+        <div class="task-item">
+          <div class="task-priority priority-low"></div>
+          <div>
+            <div class="task-title">Schedule half-year engagement survey launch</div>
+            <div class="task-due">Due next week · Vendor coordination</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Employee Lifecycle This Month</div>
+            <div class="card-title-sub">Joinings, exits & transfers</div>
+          </div>
+        </div>
+        <!-- Timeline style -->
+        <div style="display:flex;flex-direction:column;gap:0;">
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);padding-top:2px;">Joinings</div>
+            <div>
+              <div style="font-family:var(--font-serif);font-size:28px;font-weight:700;color:var(--navy-dark);line-height:1;">19</div>
+              <div style="font-size:12px;color:#38a169;margin-top:4px;font-weight:600;">↑ 4 vs last month</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#e53e3e;padding-top:2px;">Exits</div>
+            <div>
+              <div style="font-family:var(--font-serif);font-size:28px;font-weight:700;color:var(--navy-dark);line-height:1;">7</div>
+              <div style="font-size:12px;color:#38a169;margin-top:4px;font-weight:600;">↓ 2 vs last month</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);padding-top:2px;">Promotions</div>
+            <div>
+              <div style="font-family:var(--font-serif);font-size:28px;font-weight:700;color:var(--navy-dark);line-height:1;">11</div>
+              <div style="font-size:12px;color:var(--gold);margin-top:4px;font-weight:600;">Q2 cycle complete</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:16px;padding:16px 0;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#7a8aaa;padding-top:2px;">Transfers</div>
+            <div>
+              <div style="font-family:var(--font-serif);font-size:28px;font-weight:700;color:var(--navy-dark);line-height:1;">5</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Cross-functional moves</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+
+  if (menuToggle && sidebar && overlay) {
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    });
+  }
+</script>
+<script src="cursor.js"></script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upcoming Tasks & Lifecycle – NexusHR</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cursor.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0d1b3e;
+    --navy-dark: #08112a;
+    --blue: #1a3a7c;
+    --accent: #2b7fff;
+    --accent-light: #5ba3ff;
+    --gold: #c9a84c;
+    --off-white: #f5f7fc;
+    --border: #e2e8f4;
+    --text: #1a2240;
+    --text-muted: #7a8aaa;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+  }
+  body { font-family: var(--font-sans); background: var(--off-white); color: var(--text); display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    background: #0a1526;
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0;
+    overflow-y: auto; z-index: 50;
+  }
+  .sidebar-brand { padding: 28px 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-brand a { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: #fff; text-decoration: none; }
+  .sidebar-brand a span { color: var(--gold); }
+  .sidebar-brand p { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; letter-spacing: 0.5px; }
+  .sidebar-section-label { padding: 24px 24px 10px; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+  .sidebar-nav { list-style: none; padding: 0 12px; }
+  .sidebar-nav li { margin-bottom: 2px; }
+  .sidebar-nav a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.6); transition: all 0.2s; }
+  .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .sidebar-nav a.active { background: var(--gold); color: #0a1526; }
+  .sidebar-nav a .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .sidebar-user { margin-top: auto; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #0a1526; flex-shrink: 0; }
+  .user-info p { font-size: 13px; font-weight: 600; color: #fff; }
+  .user-info span { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .logout-btn { margin-left: auto; background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.4); font-size: 16px; padding: 4px; transition: color 0.2s; }
+  .logout-btn:hover { color: #fff; }
+
+  .main-content { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 0 40px; height: 72px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+  .topbar-left h1 { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--navy-dark); }
+  .topbar-left p { font-size: 13px; color: var(--text-muted); }
+  .topbar-actions { display: flex; align-items: center; gap: 16px; }
+  .ua-gold { width: 40px; height: 40px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #0a1526; cursor: pointer; }
+
+  .page-body { padding: 36px 40px; flex: 1; }
+
+  .two-col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-bottom: 24px; }
+  .card { background: #fff; border-radius: 10px; border: 1px solid var(--border); padding: 28px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--navy-dark); }
+  .card-title-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Upcoming tasks */
+  .task-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .task-item:last-child { border-bottom: none; }
+  .task-priority { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .priority-high { background: #e53e3e; }
+  .priority-med { background: var(--gold); }
+  .priority-low { background: #38a169; }
+  .task-title { font-size: 13px; font-weight: 600; color: var(--navy-dark); }
+  .task-due { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  .filter-bar {
+    display: flex; gap: 12px; margin-bottom: 16px;
+    background: var(--off-white); padding: 8px 12px; border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .filter-btn {
+    background: none; border: none; font-size: 11px; font-weight: 600;
+    color: var(--text-muted); padding: 4px 8px; cursor: pointer; border-radius: 4px;
+  }
+  .filter-btn.active {
+    background: var(--gold); color: #0a1526;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  .mobile-toggle { display: none; }
+  .sidebar-overlay { display: none; }
+
+  @media (max-width: 992px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      width: 260px;
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main-content {
+      margin-left: 0;
+      width: 100%;
+    }
+    .topbar {
+      padding: 0 20px;
+    }
+    .page-body {
+      padding: 24px 20px;
+    }
+    .mobile-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 17, 42, 0.5);
+      z-index: 45;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.3s ease;
+      display: none;
+    }
+    .sidebar-overlay.active {
+      display: block;
+    }
+
+    /* Grids */
+    .metrics-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .two-col, .three-col {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .actions-grid {
+      grid-template-columns: 1fr;
+    }
+    /* Make table scrollable on small devices */
+    .card {
+      overflow-x: auto;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+    .topbar-left h1 {
+      font-size: 18px;
+    }
+    .topbar-search {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="dashboard-manager.html"> <img src="logo1.webp" class="nav-logo-img" alt="Stackly Logo" style="width:auto;height: 30px;"></a>
+    <p>HR Manager Portal</p>
+  </div>
+  <span class="sidebar-section-label">Navigation</span>
+  <ul class="sidebar-nav">
+    <li><a href="dashboard-manager.html"><span class="nav-icon">📊</span> Overview</a></li>
+    <li><a href="manager-headcount.html"><span class="nav-icon">👥</span> Headcount</a></li>
+    <li><a href="manager-recruitment.html"><span class="nav-icon">📢</span> Recruitment</a></li>
+    <li><a href="manager-demographics.html"><span class="nav-icon">🥧</span> Demographics</a></li>
+    <li><a href="manager-tasks.html" class="active"><span class="nav-icon">✅</span> Upcoming Tasks</a></li>
+  </ul>
+
+  <span class="sidebar-section-label">Session</span>
+  <ul class="sidebar-nav">
+    <li><a href="index.html"><span class="nav-icon">🚪</span> Logout</a></li>
+  </ul>
+  <div class="sidebar-user">
+    <div class="user-avatar">RV</div>
+    <div class="user-info">
+      <p>Rajan Venkat</p>
+      <span>HR Manager</span>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='login.html'" title="Sign out">↩</button>
+  </div>
+</aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="mobile-toggle" id="menuToggle">☰</button>
+        <div class="topbar-left">
+          <h1>Manager Tasks & Lifecycle</h1>
+          <p>Manage administrative deadlines, policy amendments, and onboarding waves</p>
+        </div>
+      </div>
+    <div class="topbar-actions">
+      <div class="ua-gold">RV</div>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <div class="two-col">
+      <!-- Tasks -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Priority Administrative Tasks</div>
+            <div class="card-title-sub">Actions requiring manager authorization or drafting</div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <button class="filter-btn active">All Priorities</button>
+          <button class="filter-btn">High</button>
+          <button class="filter-btn">Medium</button>
+        </div>
+
+        <div class="task-item">
+          <div class="task-priority priority-high"></div>
+          <div style="flex:1;">
+            <div class="task-title">Monthly headcount variance report</div>
+            <div class="task-due">Due Friday, 20 Jun · Finance review</div>
+          </div>
+        </div>
+        <div class="task-item">
+          <div class="task-priority priority-high"></div>
+          <div style="flex:1;">
+            <div class="task-title">Engineering Director offer letter approval</div>
+            <div class="task-due">Due today · Candidate waiting</div>
+          </div>
+        </div>
+        <div class="task-item">
+          <div class="task-priority priority-med"></div>
+          <div style="flex:1;">
+            <div class="task-title">Q2 performance calibration session prep</div>
+            <div class="task-due">Due Wednesday, 18 Jun · 12 managers attending</div>
+          </div>
+        </div>
+        <div class="task-item">
+          <div class="task-priority priority-med"></div>
+          <div style="flex:1;">
+            <div class="task-title">Update leave policy — new POSH amendments</div>
+            <div class="task-due">Due Fri 27 Jun · Legal sign-off pending</div>
+          </div>
+        </div>
+        <div class="task-item">
+          <div class="task-priority priority-low"></div>
+          <div style="flex:1;">
+            <div class="task-title">Schedule half-year engagement survey launch</div>
+            <div class="task-due">Due next week · Vendor coordination</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lifecycle timeline -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Workforce Movement This Month</div>
+            <div class="card-title-sub">Employee joins, exits, and internal transfers</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0;">
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);padding-top:2px;">Joinings</div>
+            <div>
+              <div style="font-family:var(--font-serif);font-size:28px;font-weight:700;color:var(--navy-dark);line-height:1;">19</div>
+              <div style="font-size:12px;color:#38a169;margin-top:4px;font-weight:600;">↑ 4 vs last month</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#e53e3e;padding-top:2px;">Exits</div>
+            <div>
+              <div style="font-family:var(--font-serif);font-size:28px;font-weight:700;color:var(--navy-dark);line-height:1;">7</div>
+              <div style="font-size:12px;color:#38a169;margin-top:4px;font-weight:600;">↓ 2 vs last month</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gold);padding-top:2px;">Promotions</div>
+            <div>
+              <div style="font-family:var(--font-serif);font-size:28px;font-weight:700;color:var(--navy-dark);line-height:1;">11</div>
+              <div style="font-size:12px;color:var(--gold);margin-top:4px;font-weight:600;">Q2 cycle complete</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:16px;padding:16px 0;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#7a8aaa;padding-top:2px;">Transfers</div>
+            <div>
+              <div style="font-family:var(--font-serif);font-size:28px;font-weight:700;color:var(--navy-dark);line-height:1;">5</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Cross-functional moves</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+
+  if (menuToggle && sidebar && overlay) {
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    });
+  }
+</script>
+
+<script src="cursor.js"></script>
+</body>
+</html>

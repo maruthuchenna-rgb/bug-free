@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workforce Demographics – NexusHR</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cursor.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0d1b3e;
+    --navy-dark: #08112a;
+    --blue: #1a3a7c;
+    --accent: #2b7fff;
+    --accent-light: #5ba3ff;
+    --gold: #c9a84c;
+    --off-white: #f5f7fc;
+    --border: #e2e8f4;
+    --text: #1a2240;
+    --text-muted: #7a8aaa;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+  }
+  body { font-family: var(--font-sans); background: var(--off-white); color: var(--text); display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    background: #0a1526;
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0;
+    overflow-y: auto; z-index: 50;
+  }
+  .sidebar-brand { padding: 28px 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-brand a { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: #fff; text-decoration: none; }
+  .sidebar-brand a span { color: var(--gold); }
+  .sidebar-brand p { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; letter-spacing: 0.5px; }
+  .sidebar-section-label { padding: 24px 24px 10px; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+  .sidebar-nav { list-style: none; padding: 0 12px; }
+  .sidebar-nav li { margin-bottom: 2px; }
+  .sidebar-nav a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.6); transition: all 0.2s; }
+  .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .sidebar-nav a.active { background: var(--gold); color: #0a1526; }
+  .sidebar-nav a .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .sidebar-user { margin-top: auto; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #0a1526; flex-shrink: 0; }
+  .user-info p { font-size: 13px; font-weight: 600; color: #fff; }
+  .user-info span { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .logout-btn { margin-left: auto; background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.4); font-size: 16px; padding: 4px; transition: color 0.2s; }
+  .logout-btn:hover { color: #fff; }
+
+  .main-content { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 0 40px; height: 72px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+  .topbar-left h1 { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--navy-dark); }
+  .topbar-left p { font-size: 13px; color: var(--text-muted); }
+  .topbar-actions { display: flex; align-items: center; gap: 16px; }
+  .ua-gold { width: 40px; height: 40px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #0a1526; cursor: pointer; }
+
+  .page-body { padding: 36px 40px; flex: 1; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+  .card { background: #fff; border-radius: 10px; border: 1px solid var(--border); padding: 28px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--navy-dark); }
+  .card-title-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Donut chart styles */
+  .donut-wrap { display: flex; align-items: center; gap: 32px; justify-content: center; padding: 20px 0; }
+  .donut-legend { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .legend-label { color: var(--text-muted); }
+  .legend-value { font-weight: 600; color: var(--navy-dark); margin-left: auto; }
+
+  /* Progress bar demographic metrics */
+  .demo-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .demo-row:last-child { border-bottom: none; }
+  .demo-label { font-size: 13px; font-weight: 600; color: var(--navy-dark); }
+  .demo-pct { font-size: 13px; font-weight: 700; color: var(--gold); }
+
+  /* ─── RESPONSIVE ─── */
+  .mobile-toggle { display: none; }
+  .sidebar-overlay { display: none; }
+
+  @media (max-width: 992px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      width: 260px;
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main-content {
+      margin-left: 0;
+      width: 100%;
+    }
+    .topbar {
+      padding: 0 20px;
+    }
+    .page-body {
+      padding: 24px 20px;
+    }
+    .mobile-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 17, 42, 0.5);
+      z-index: 45;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.3s ease;
+      display: none;
+    }
+    .sidebar-overlay.active {
+      display: block;
+    }
+
+    /* Grids */
+    .metrics-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .two-col, .three-col {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .actions-grid {
+      grid-template-columns: 1fr;
+    }
+    /* Stack split sections inside demographic card */
+    .page-body > .card > div {
+      grid-template-columns: 1fr !important;
+      gap: 30px !important;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+    .topbar-left h1 {
+      font-size: 18px;
+    }
+    .topbar-search {
+      display: none;
+    }
+    .donut-wrap {
+      flex-direction: column;
+      gap: 20px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="dashboard-manager.html"> <img src="logo1.webp" class="nav-logo-img" alt="Stackly Logo" style="width:auto;height: 30px;"></a>
+    <p>HR Manager Portal</p>
+  </div>
+  <span class="sidebar-section-label">Navigation</span>
+  <ul class="sidebar-nav">
+    <li><a href="dashboard-manager.html"><span class="nav-icon">📊</span> Overview</a></li>
+    <li><a href="manager-headcount.html"><span class="nav-icon">👥</span> Headcount</a></li>
+    <li><a href="manager-recruitment.html"><span class="nav-icon">📢</span> Recruitment</a></li>
+    <li><a href="manager-demographics.html" class="active"><span class="nav-icon">🥧</span> Demographics</a></li>
+    <li><a href="manager-tasks.html"><span class="nav-icon">✅</span> Upcoming Tasks</a></li>
+  </ul>
+
+  <span class="sidebar-section-label">Session</span>
+  <ul class="sidebar-nav">
+    <li><a href="login.html"><span class="nav-icon">🚪</span> Logout</a></li>
+  </ul>
+  <div class="sidebar-user">
+    <div class="user-avatar">RV</div>
+    <div class="user-info">
+      <p>Rajan Venkat</p>
+      <span>HR Manager</span>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='login.html'" title="Sign out">↩</button>
+  </div>
+</aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="mobile-toggle" id="menuToggle">☰</button>
+        <div class="topbar-left">
+          <h1>Workforce Demographics</h1>
+          <p>Analyze diversity metrics, tenure distribution, and age categories</p>
+        </div>
+      </div>
+    <div class="topbar-actions">
+      <div class="ua-gold">RV</div>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <div class="two-col">
+      <!-- Gender composition -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Gender Composition</div>
+            <div class="card-title-sub">Diversity breakdown of active staff</div>
+          </div>
+        </div>
+        <div class="donut-wrap">
+          <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" style="width:120px; height:120px; flex-shrink:0;">
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#e8ecf5" stroke-width="12"/>
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#2b7fff" stroke-width="12" stroke-dasharray="113 75" stroke-dashoffset="-23" transform="rotate(-90 40 40)"/>
+            <circle cx="40" cy="40" r="30" fill="none" stroke="#c9a84c" stroke-width="12" stroke-dasharray="68 120" stroke-dashoffset="-136" transform="rotate(-90 40 40)"/>
+            <text x="40" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#1a2240" font-family="sans-serif">60%</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#2b7fff"></div><span class="legend-label">Male</span><span class="legend-value">60%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#c9a84c"></div><span class="legend-label">Female</span><span class="legend-value">36%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#e8ecf5"></div><span class="legend-label">Other</span><span class="legend-value">4%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tenure & Seniority -->
+      <div class="card" style="display:flex; flex-direction:column; justify-content:center;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Workforce Seniority & Tenure</div>
+            <div class="card-title-sub">Accrued organizational tenure metrics</div>
+          </div>
+        </div>
+        <div style="padding: 10px 0;">
+          <div style="font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">Avg Tenure</div>
+          <div style="font-family:var(--font-serif); font-size:48px; font-weight:700; color:var(--navy-dark); line-height:1; margin-bottom:12px;">4.3 <span style="font-size:22px; color:var(--text-muted)">years</span></div>
+          <div style="font-size:13px; color:#38a169; font-weight:600; display:flex; align-items:center; gap:6px;">↑ Increased 0.4 years since last annual cycle</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Age & Location Breakdown -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Generational & Location Breakdown</div>
+          <div class="card-title-sub">Employee groupings across ages and operating offices</div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:40px;">
+        <div>
+          <h3 style="font-size:14px; font-weight:700; color:var(--navy-dark); margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:8px;">Age Group Distribution</h3>
+          <div class="demo-row"><span class="demo-label">Gen Z (18 - 25)</span><span class="demo-pct">15%</span></div>
+          <div class="demo-row"><span class="demo-label">Millennials (26 - 41)</span><span class="demo-pct">58%</span></div>
+          <div class="demo-row"><span class="demo-label">Gen X (42 - 57)</span><span class="demo-pct">22%</span></div>
+          <div class="demo-row"><span class="demo-label">Boomers (58+)</span><span class="demo-pct">5%</span></div>
+        </div>
+        <div>
+          <h3 style="font-size:14px; font-weight:700; color:var(--navy-dark); margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:8px;">Office Location Splits</h3>
+          <div class="demo-row"><span class="demo-label">Mumbai HQ</span><span class="demo-pct">42%</span></div>
+          <div class="demo-row"><span class="demo-label">Bengaluru R&D Center</span><span class="demo-pct">35%</span></div>
+          <div class="demo-row"><span class="demo-label">Gurugram Sales Hub</span><span class="demo-pct">15%</span></div>
+          <div class="demo-row"><span class="demo-label">Fully Remote Staff</span><span class="demo-pct">8%</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+
+  if (menuToggle && sidebar && overlay) {
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    });
+  }
+</script>
+
+<script src="cursor.js"></script>
+</body>
+</html>

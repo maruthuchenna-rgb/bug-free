@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workforce Headcount – NexusHR</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cursor.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0d1b3e;
+    --navy-dark: #08112a;
+    --blue: #1a3a7c;
+    --accent: #2b7fff;
+    --accent-light: #5ba3ff;
+    --gold: #c9a84c;
+    --off-white: #f5f7fc;
+    --border: #e2e8f4;
+    --text: #1a2240;
+    --text-muted: #7a8aaa;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+  }
+  body { font-family: var(--font-sans); background: var(--off-white); color: var(--text); display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    background: #0a1526;
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0;
+    overflow-y: auto; z-index: 50;
+  }
+  .sidebar-brand { padding: 28px 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-brand a { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: #fff; text-decoration: none; }
+  .sidebar-brand a span { color: var(--gold); }
+  .sidebar-brand p { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; letter-spacing: 0.5px; }
+  .sidebar-section-label { padding: 24px 24px 10px; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+  .sidebar-nav { list-style: none; padding: 0 12px; }
+  .sidebar-nav li { margin-bottom: 2px; }
+  .sidebar-nav a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.6); transition: all 0.2s; }
+  .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .sidebar-nav a.active { background: var(--gold); color: #0a1526; }
+  .sidebar-nav a .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .sidebar-user { margin-top: auto; padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #0a1526; flex-shrink: 0; }
+  .user-info p { font-size: 13px; font-weight: 600; color: #fff; }
+  .user-info span { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .logout-btn { margin-left: auto; background: none; border: none; cursor: pointer; color: rgba(255,255,255,0.4); font-size: 16px; padding: 4px; transition: color 0.2s; }
+  .logout-btn:hover { color: #fff; }
+
+  .main-content { margin-left: 260px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 0 40px; height: 72px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+  .topbar-left h1 { font-family: var(--font-serif); font-size: 22px; font-weight: 700; color: var(--navy-dark); }
+  .topbar-left p { font-size: 13px; color: var(--text-muted); }
+  .topbar-actions { display: flex; align-items: center; gap: 16px; }
+  .ua-gold { width: 40px; height: 40px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #0a1526; cursor: pointer; }
+
+  .page-body { padding: 36px 40px; flex: 1; }
+
+  .card { background: #fff; border-radius: 10px; border: 1px solid var(--border); padding: 28px; margin-bottom: 24px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--navy-dark); }
+  .card-title-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  
+  /* Department headcount rows */
+  .dept-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .dept-row:last-child { border-bottom: none; }
+  .dept-name { font-size: 13px; font-weight: 600; color: var(--navy-dark); min-width: 150px; }
+  .dept-bar-wrap { flex: 1; }
+  .dept-bar { height: 8px; background: #e8ecf5; border-radius: 4px; }
+  .dept-bar-fill { height: 100%; border-radius: 4px; background: var(--accent); }
+  .dept-count { font-size: 13px; font-weight: 600; color: var(--text-muted); min-width: 40px; text-align: right; }
+
+  /* Headcount Table */
+  .hc-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .hc-table th {
+    text-align: left; font-size: 10px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text-muted); padding: 0 12px 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .hc-table td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 13px; }
+  .hc-table tr:last-child td { border-bottom: none; }
+  .hc-table-dept { font-weight: 600; color: var(--navy-dark); }
+
+  .filter-bar {
+    display: flex; gap: 16px; margin-bottom: 20px; align-items: center;
+    background: var(--off-white); padding: 12px 16px; border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .filter-select {
+    padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 12px; outline: none; background: #fff; cursor: pointer;
+  }
+  .btn-gold {
+    background: var(--gold); color: #0a1526; border: none;
+    padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: opacity 0.2s;
+  }
+  .btn-gold:hover { opacity: 0.9; }
+
+  /* ─── RESPONSIVE ─── */
+  .mobile-toggle { display: none; }
+  .sidebar-overlay { display: none; }
+
+  @media (max-width: 992px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      width: 260px;
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main-content {
+      margin-left: 0;
+      width: 100%;
+    }
+    .topbar {
+      padding: 0 20px;
+    }
+    .page-body {
+      padding: 24px 20px;
+    }
+    .mobile-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 17, 42, 0.5);
+      z-index: 45;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.3s ease;
+      display: none;
+    }
+    .sidebar-overlay.active {
+      display: block;
+    }
+
+    /* Grids */
+    .metrics-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .two-col, .three-col {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .actions-grid {
+      grid-template-columns: 1fr;
+    }
+    /* Make table scrollable on small devices */
+    .card {
+      overflow-x: auto;
+    }
+    /* Make filter-bar wrap on mobile */
+    .filter-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+    .topbar-left h1 {
+      font-size: 18px;
+    }
+    .topbar-search {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="dashboard-manager.html"> <img src="logo1.webp" class="nav-logo-img" alt="Stackly Logo" style="width:auto;height: 30px;"></a>
+    <p>HR Manager Portal</p>
+  </div>
+  <span class="sidebar-section-label">Navigation</span>
+  <ul class="sidebar-nav">
+    <li><a href="dashboard-manager.html"><span class="nav-icon">📊</span> Overview</a></li>
+    <li><a href="manager-headcount.html" class="active"><span class="nav-icon">👥</span> Headcount</a></li>
+    <li><a href="manager-recruitment.html"><span class="nav-icon">📢</span> Recruitment</a></li>
+    <li><a href="manager-demographics.html"><span class="nav-icon">🥧</span> Demographics</a></li>
+    <li><a href="manager-tasks.html"><span class="nav-icon">✅</span> Upcoming Tasks</a></li>
+  </ul>
+
+  <span class="sidebar-section-label">Session</span>
+  <ul class="sidebar-nav">
+    <li><a href="index.html"><span class="nav-icon">🚪</span> Logout</a></li>
+  </ul>
+  <div class="sidebar-user">
+    <div class="user-avatar">RV</div>
+    <div class="user-info">
+      <p>Rajan Venkat</p>
+      <span>HR Manager</span>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='login.html'" title="Sign out">↩</button>
+  </div>
+</aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="mobile-toggle" id="menuToggle">☰</button>
+        <div class="topbar-left">
+          <h1>Workforce Headcount</h1>
+          <p>Headcount analysis & departmental allocation</p>
+        </div>
+      </div>
+    <div class="topbar-actions">
+      <div class="ua-gold">RV</div>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- Chart Breakdown Card -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Department Headcount Share</div>
+          <div class="card-title-sub">Distribution of 847 active employees</div>
+        </div>
+      </div>
+      <div class="dept-row">
+        <span class="dept-name">Engineering</span>
+        <div class="dept-bar-wrap"><div class="dept-bar"><div class="dept-bar-fill" style="width:85%; background: var(--accent);"></div></div></div>
+        <span class="dept-count">212</span>
+      </div>
+      <div class="dept-row">
+        <span class="dept-name">Sales & Marketing</span>
+        <div class="dept-bar-wrap"><div class="dept-bar"><div class="dept-bar-fill" style="width:60%; background: var(--gold);"></div></div></div>
+        <span class="dept-count">156</span>
+      </div>
+      <div class="dept-row">
+        <span class="dept-name">Operations</span>
+        <div class="dept-bar-wrap"><div class="dept-bar"><div class="dept-bar-fill" style="width:55%; background: var(--navy);"></div></div></div>
+        <span class="dept-count">141</span>
+      </div>
+      <div class="dept-row">
+        <span class="dept-name">Finance</span>
+        <div class="dept-bar-wrap"><div class="dept-bar"><div class="dept-bar-fill" style="width:38%; background: var(--accent-light);"></div></div></div>
+        <span class="dept-count">98</span>
+      </div>
+      <div class="dept-row">
+        <span class="dept-name">HR & Admin</span>
+        <div class="dept-bar-wrap"><div class="dept-bar"><div class="dept-bar-fill" style="width:28%; background: var(--navy-dark);"></div></div></div>
+        <span class="dept-count">72</span>
+      </div>
+    </div>
+
+    <!-- Detailed Ledger Table -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Department Budgets & Roster Summary</div>
+          <div class="card-title-sub">Detailed breakdown of headcount allocations, active roles, and leaders</div>
+        </div>
+        <a href="404.html" class="btn-gold">Export Roster</a>
+      </div>
+
+      <div class="filter-bar">
+        <span style="font-size:12px; color:var(--text-muted);">Quick Filters:</span>
+        <select class="filter-select">
+          <option value="">All Divisions</option>
+          <option value="tech">Technology</option>
+          <option value="biz">Business Operations</option>
+          <option value="admin">Support Functions</option>
+        </select>
+        <select class="filter-select">
+          <option value="">Sort by Size (Desc)</option>
+          <option value="asc">Sort by Size (Asc)</option>
+        </select>
+      </div>
+
+      <table class="hc-table">
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th>Division</th>
+            <th>Headcount</th>
+            <th>Monthly Budget</th>
+            <th>Open Roles</th>
+            <th>Department Head</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="hc-table-dept">Engineering</span></td>
+            <td>Technology</td>
+            <td>212 employees</td>
+            <td>$320,000</td>
+            <td style="color:var(--accent); font-weight:600;">14 vacancies</td>
+            <td>Dr. Aris Thorne</td>
+          </tr>
+          <tr>
+            <td><span class="hc-table-dept">Sales & Marketing</span></td>
+            <td>Business Operations</td>
+            <td>156 employees</td>
+            <td>$210,000</td>
+            <td style="color:var(--accent); font-weight:600;">8 vacancies</td>
+            <td>Kavita Sharma</td>
+          </tr>
+          <tr>
+            <td><span class="hc-table-dept">Operations</span></td>
+            <td>Business Operations</td>
+            <td>141 employees</td>
+            <td>$160,000</td>
+            <td style="color:var(--accent); font-weight:600;">4 vacancies</td>
+            <td>David Miller</td>
+          </tr>
+          <tr>
+            <td><span class="hc-table-dept">Finance</span></td>
+            <td>Support Functions</td>
+            <td>98 employees</td>
+            <td>$125,000</td>
+            <td style="color:var(--accent); font-weight:600;">2 vacancies</td>
+            <td>Sara J. Jenkins</td>
+          </tr>
+          <tr>
+            <td><span class="hc-table-dept">HR & Admin</span></td>
+            <td>Support Functions</td>
+            <td>72 employees</td>
+            <td>$95,000</td>
+            <td style="color:var(--accent); font-weight:600;">3 vacancies</td>
+            <td>Rajan Venkat</td>
+          </tr>
+          <tr>
+            <td><span class="hc-table-dept">Product & Design</span></td>
+            <td>Technology</td>
+            <td>58 employees</td>
+            <td>$90,000</td>
+            <td style="color:var(--accent); font-weight:600;">3 vacancies</td>
+            <td>Leo V. Henderson</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+
+  if (menuToggle && sidebar && overlay) {
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    });
+  }
+</script>
+
+<script src="cursor.js"></script>
+</body>
+</html>

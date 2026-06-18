@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Projects – NexusHR</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cursor.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0d1b3e;
+    --navy-dark: #08112a;
+    --navy-mid: #152347;
+    --blue: #1a3a7c;
+    --accent: #2b7fff;
+    --accent-light: #5ba3ff;
+    --gold: #c9a84c;
+    --off-white: #f5f7fc;
+    --border: #e2e8f4;
+    --text: #1a2240;
+    --text-muted: #7a8aaa;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+  }
+  body { font-family: var(--font-sans); background: var(--off-white); color: var(--text); display: flex; min-height: 100vh; }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    background: var(--navy-dark);
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0;
+    overflow-y: auto; z-index: 50;
+  }
+  .sidebar-brand {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-brand a {
+    font-family: var(--font-serif);
+    font-size: 22px; font-weight: 700;
+    color: #fff; text-decoration: none;
+  }
+  .sidebar-brand a span { color: var(--accent-light); }
+  .sidebar-brand p { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; letter-spacing: 0.5px; }
+  .sidebar-section-label {
+    padding: 24px 24px 10px;
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: rgba(255,255,255,0.3);
+  }
+  .sidebar-nav { list-style: none; padding: 0 12px; }
+  .sidebar-nav li { margin-bottom: 2px; }
+  .sidebar-nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border-radius: 8px;
+    text-decoration: none; font-size: 14px; font-weight: 500;
+    color: rgba(255,255,255,0.6);
+    transition: all 0.2s;
+  }
+  .sidebar-nav a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .sidebar-nav a.active { background: var(--accent); color: #fff; }
+  .sidebar-nav a .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .sidebar-user {
+    margin-top: auto; padding: 20px 24px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .user-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent); display: flex; align-items: center;
+    justify-content: center; font-size: 14px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+  .user-info p { font-size: 13px; font-weight: 600; color: #fff; }
+  .user-info span { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .logout-btn {
+    margin-left: auto; background: none; border: none;
+    cursor: pointer; color: rgba(255,255,255,0.4);
+    font-size: 16px; padding: 4px;
+    transition: color 0.2s;
+  }
+  .logout-btn:hover { color: #fff; }
+
+  /* ─── MAIN CONTENT ─── */
+  .main-content {
+    margin-left: 260px; flex: 1;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 0 40px; height: 72px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 40;
+  }
+  .topbar-left h1 {
+    font-family: var(--font-serif);
+    font-size: 22px; font-weight: 700; color: var(--navy-dark);
+  }
+  .topbar-left p { font-size: 13px; color: var(--text-muted); }
+  .topbar-actions { display: flex; align-items: center; gap: 16px; }
+  .topbar-search {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--off-white); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 14px;
+  }
+  .topbar-search input {
+    border: none; background: none; outline: none;
+    font-size: 13px; color: var(--text); width: 200px;
+  }
+  .topbar-search input::placeholder { color: var(--text-muted); }
+  .notif-btn {
+    width: 40px; height: 40px; border-radius: 8px;
+    background: var(--off-white); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px; position: relative;
+  }
+  .notif-dot {
+    position: absolute; top: 8px; right: 8px;
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    border: 2px solid #fff;
+  }
+
+  /* ─── PAGE BODY ─── */
+  .page-body { padding: 36px 40px; flex: 1; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: #fff; border-radius: 10px;
+    border: 1px solid var(--border); padding: 28px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--navy-dark); }
+  .card-title-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ─── PROJECT TABLE ─── */
+  .proj-table { width: 100%; border-collapse: collapse; }
+  .proj-table th {
+    text-align: left; font-size: 10px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text-muted); padding: 0 12px 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .proj-table td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .proj-table tr:last-child td { border-bottom: none; }
+  .proj-client { font-size: 13px; font-weight: 600; color: var(--navy-dark); }
+  .proj-type { font-size: 11px; color: var(--text-muted); }
+  .status-badge {
+    display: inline-block; padding: 4px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+  }
+  .status-active { background: #f0fff4; color: #2d8a4e; }
+  .status-review { background: #fffbeb; color: #92600a; }
+  .status-planning { background: #eff6ff; color: #1d50a2; }
+  .proj-progress-wrap { display: flex; align-items: center; gap: 8px; }
+  .proj-progress-bar { flex: 1; height: 6px; background: #e8ecf5; border-radius: 3px; }
+  .proj-progress-fill { height: 100%; border-radius: 3px; background: var(--accent); }
+  .proj-pct { font-size: 12px; font-weight: 600; color: var(--text-muted); width: 32px; text-align: right; }
+
+  /* ─── FILTER BAR ─── */
+  .filter-bar {
+    display: flex; gap: 16px; margin-bottom: 24px; align-items: center;
+    background: var(--off-white); padding: 16px; border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .filter-input {
+    padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; outline: none; background: #fff;
+  }
+  .filter-select {
+    padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; outline: none; background: #fff; cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--accent); color: #fff; border: none;
+    padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: background 0.2s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { background: #1a6fe6; }
+
+  /* ─── RESPONSIVE ─── */
+  .mobile-toggle { display: none; }
+  .sidebar-overlay { display: none; }
+
+  @media (max-width: 992px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      width: 260px;
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main-content {
+      margin-left: 0;
+      width: 100%;
+    }
+    .topbar {
+      padding: 0 20px;
+    }
+    .page-body {
+      padding: 24px 20px;
+    }
+    .mobile-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 17, 42, 0.5);
+      z-index: 45;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.3s ease;
+      display: none;
+    }
+    .sidebar-overlay.active {
+      display: block;
+    }
+
+    /* Grids */
+    .metrics-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .two-col, .three-col {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .actions-grid {
+      grid-template-columns: 1fr;
+    }
+    /* Make table scrollable on small devices */
+    .card {
+      overflow-x: auto;
+    }
+    /* Make filter-bar wrap on mobile */
+    .filter-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+    .topbar-left h1 {
+      font-size: 18px;
+    }
+    .topbar-search {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <a href="d.html"> <img src="logo1.webp" class="nav-logo-img" alt="Stackly Logo" style="width:auto;height: 30px;"></a>
+    <p>HR Consultant Portal</p>
+  </div>
+
+  <span class="sidebar-section-label">Navigation</span>
+  <ul class="sidebar-nav">
+    <li><a href="dashboard-consultant.html"><span class="nav-icon">📊</span> Overview</a></li>
+    <li><a href="consultant-projects.html" class="active"><span class="nav-icon">💼</span> My Projects</a></li>
+    <li><a href="consultant-activity.html"><span class="nav-icon">🔔</span> Client Activity</a></li>
+    <li><a href="consultant-actions.html"><span class="nav-icon">⚡</span> Quick Actions</a></li>
+    <li><a href="consultant-analytics.html"><span class="nav-icon">📈</span> Hours Analytics</a></li>
+  </ul>
+
+  <span class="sidebar-section-label">Session</span>
+  <ul class="sidebar-nav">
+    <li><a href="index.html"><span class="nav-icon">🚪</span> Logout</a></li>
+  </ul>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">AK</div>
+    <div class="user-info">
+      <p>Aisha Kapoor</p>
+      <span>Senior Consultant</span>
+    </div>
+    <button class="logout-btn" onclick="window.location.href='login.html'" title="Sign out">↩</button>
+  </div>
+</aside>
+
+<!-- ─── MAIN ─── -->
+<div class="main-content">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <button class="mobile-toggle" id="menuToggle">☰</button>
+      <div class="topbar-left">
+        <h1>My Projects</h1>
+        <p>Consultant Engagements & Deliverables</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="topbar-search">
+        <span style="color:#aab0c0;font-size:16px;">🔍</span>
+        <input placeholder="Search projects..." type="text">
+      </div>
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+      <div class="user-avatar" style="width:40px;height:40px;font-size:13px;cursor:pointer;">AK</div>
+    </div>
+  </div>
+
+  <!-- Page body -->
+  <div class="page-body">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Active Engagements</div>
+          <div class="card-title-sub">Showing all client deliverables currently assigned to your account</div>
+        </div>
+        <a href="404.html" class="btn-primary"><span>+</span> Request New Project</a>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <input type="text" class="filter-input" placeholder="Filter by Client Name..." style="flex: 1;">
+        <select class="filter-select">
+          <option value="">All Services</option>
+          <option value="talent">Talent Strategy</option>
+          <option value="culture">Culture Transformation</option>
+          <option value="analytics">HR Analytics</option>
+          <option value="compliance">Compliance Audit</option>
+        </select>
+        <select class="filter-select">
+          <option value="">All Statuses</option>
+          <option value="active">Active</option>
+          <option value="review">In Review</option>
+          <option value="planning">Planning</option>
+        </select>
+      </div>
+
+      <table class="proj-table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Service Type</th>
+            <th>Status</th>
+            <th>Timeline Progress</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="proj-client">Meridian Finance</div><div class="proj-type">Talent Strategy</div></td>
+            <td><span style="font-size:13px;color:#4a5568;">Leadership Dev</span></td>
+            <td><span class="status-badge status-active">Active</span></td>
+            <td><div class="proj-progress-wrap"><div class="proj-progress-bar"><div class="proj-progress-fill" style="width:78%"></div></div><span class="proj-pct">78%</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="proj-client">Vertex Technologies</div><div class="proj-type">Culture Transformation</div></td>
+            <td><span style="font-size:13px;color:#4a5568;">Change Mgmt</span></td>
+            <td><span class="status-badge status-review">In Review</span></td>
+            <td><div class="proj-progress-wrap"><div class="proj-progress-bar"><div class="proj-progress-fill" style="width:55%"></div></div><span class="proj-pct">55%</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="proj-client">Sundaram Group</div><div class="proj-type">HR Analytics</div></td>
+            <td><span style="font-size:13px;color:#4a5568;">People Analytics</span></td>
+            <td><span class="status-badge status-active">Active</span></td>
+            <td><div class="proj-progress-wrap"><div class="proj-progress-bar"><div class="proj-progress-fill" style="width:92%"></div></div><span class="proj-pct">92%</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="proj-client">BlueSky Logistics</div><div class="proj-type">Compliance Audit</div></td>
+            <td><span style="font-size:13px;color:#4a5568;">Compliance</span></td>
+            <td><span class="status-badge status-planning">Planning</span></td>
+            <td><div class="proj-progress-wrap"><div class="proj-progress-bar"><div class="proj-progress-fill" style="width:20%"></div></div><span class="proj-pct">20%</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="proj-client">Pinnacle Brands</div><div class="proj-type">Talent Strategy</div></td>
+            <td><span style="font-size:13px;color:#4a5568;">Org Structure Optimization</span></td>
+            <td><span class="status-badge status-active">Active</span></td>
+            <td><div class="proj-progress-wrap"><div class="proj-progress-bar"><div class="proj-progress-fill" style="width:40%"></div></div><span class="proj-pct">40%</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="proj-client">Global Retail Corp</div><div class="proj-type">HR Analytics</div></td>
+            <td><span style="font-size:13px;color:#4a5568;">Retention Modeling</span></td>
+            <td><span class="status-badge status-review">In Review</span></td>
+            <td><div class="proj-progress-wrap"><div class="proj-progress-bar"><div class="proj-progress-fill" style="width:88%"></div></div><span class="proj-pct">88%</span></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+
+  if (menuToggle && sidebar && overlay) {
+    menuToggle.addEventListener('click', () => {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+    });
+  }
+</script>
+
+<script src="cursor.js"></script>
+</body>
+</html>
